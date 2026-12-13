@@ -16,21 +16,22 @@ export const TURBINE_SAFETY_RADIUS_NM = 0.5 / NM_TO_KM;
 export const REFERENCE_BUFFER_NM = 2.0;
 
 /**
- * Bereken de kans dat een schip binnen de veiligheidsstraal van de turbine vaart op afstand y (NM).
- * Eén baan loopt rechtdoor (muLeft = 0), de andere takt naar het noorden af onder hoek theta (muRight = y * tan(theta)).
- * De turbine staat halverwege beide banen op de dwarsdoorsnede: xTurbine = 0.5 * y * tan(theta).
- * @param {number} y - Positie van de turbine na de splitsing (NM)
+ * Bereken de kans dat een schip binnen de veiligheidsstraal van de turbine vaart
+ * op hemelsbrede afstand d (NM) vanaf het splitsingspunt langs de bissectrice (hoek theta/2).
+ * @param {number} d - Hemelsbrede afstand van de turbine tot het splitsingspunt (NM)
  * @param {{ angleDeg: number, sigma: number, splitRatio: number, radius?: number }} params
- * @returns {{ prob: number, xBound: number, xTurbine: number, muLeft: number, muRight: number }}
+ * @returns {{ prob: number, xBound: number, yTurbine: number, xTurbine: number, muLeft: number, muRight: number }}
  */
 export function calculateTriangleProbability(
-  y,
+  d,
   { angleDeg, sigma, splitRatio, radius = TURBINE_SAFETY_RADIUS_NM }
 ) {
   const thetaRad = angleDeg * (Math.PI / 180);
+  const halfAngleRad = thetaRad / 2;
+  const yTurbine = d * Math.cos(halfAngleRad);
+  const xTurbine = d * Math.sin(halfAngleRad);
   const muLeft = 0;
-  const muRight = y * Math.tan(thetaRad);
-  const xTurbine = 0.5 * muRight;
+  const muRight = yTurbine * Math.tan(thetaRad);
   const xBound = radius;
 
   const probLeft =
@@ -44,6 +45,7 @@ export function calculateTriangleProbability(
   return {
     prob: totalProb,
     xBound,
+    yTurbine,
     xTurbine,
     muLeft,
     muRight,
@@ -101,16 +103,13 @@ export function formatRelativeToReference(prob, refProb) {
 }
 
 /**
- * Bereken de kleinste loodrechte afstand van het turbinecentrum tot de ±2σ vaargeulranden (NM).
+ * Bereken de loodrechte afstand van het turbinecentrum tot de ±2σ vaargeulranden (NM).
  * Negatief of 0 betekent dat de turbine binnen de ±2σ vaargeul staat.
- * @param {number} y
+ * @param {number} d - Hemelsbrede afstand vanaf het splitsingspunt (NM)
  * @param {{ angleDeg: number, sigma: number }} params
  * @returns {number}
  */
-export function calculateTurbineClearance(y, { angleDeg, sigma }) {
-  const thetaRad = angleDeg * (Math.PI / 180);
-  const xTurbine = 0.5 * y * Math.tan(thetaRad);
-  const distStraightAxis = xTurbine;
-  const distNorthAxis = 0.5 * y * Math.sin(thetaRad);
-  return Math.min(distStraightAxis, distNorthAxis) - 2.0 * sigma;
+export function calculateTurbineClearance(d, { angleDeg, sigma }) {
+  const halfAngleRad = (angleDeg * (Math.PI / 180)) / 2;
+  return d * Math.sin(halfAngleRad) - 2.0 * sigma;
 }

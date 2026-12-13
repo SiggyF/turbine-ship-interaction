@@ -50,5 +50,6 @@ test('formatRelativeToReference formats ratio against reference turbine', () => 
 test('calculateTurbineClearance returns positive clearance outside ±2 sigma lanes', () => {
   assert.ok(calculateTurbineClearance(1.5, { angleDeg: 30, sigma: 0.5 }) < 0);
   const clearance = calculateTurbineClearance(10, { angleDeg: 30, sigma: 0.5 });
-  assert.ok(Math.abs(clearance - (2.5 - 1.0)) < 1e-12);
+  const expected = 10 * Math.sin((15 * Math.PI) / 180) - 1.0;
+  assert.ok(Math.abs(clearance - expected) < 1e-12);
 });

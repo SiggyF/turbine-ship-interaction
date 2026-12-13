@@ -37,8 +37,8 @@ export function createShipSimulation({ getState, getMapChart }) {
       }
 
       if (
-        Math.abs(ship.y - state.turbineY) < 0.2 &&
-        Math.abs(ship.x - resAtTurbine.xTurbine) <= resAtTurbine.xBound
+        Math.hypot(ship.y - resAtTurbine.yTurbine, ship.x - resAtTurbine.xTurbine) <=
+        resAtTurbine.xBound
       ) {
         ship.inDanger = true;
       }

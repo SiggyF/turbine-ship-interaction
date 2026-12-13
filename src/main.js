@@ -70,7 +70,7 @@ function updateAll() {
     elements.turbineClearanceRow.classList.add('hidden');
   }
 
-  elements.yPosText.textContent = `y = ${state.turbineY.toFixed(1)} NM`;
+  elements.yPosText.textContent = `d = ${state.turbineY.toFixed(1)} NM`;
   elements.valTurbine.textContent = `${state.turbineY.toFixed(1)} NM`;
   elements.valAngle.textContent = `${state.angleDeg}°`;
   elements.valSigma.textContent = `${state.sigma.toFixed(2)} NM`;

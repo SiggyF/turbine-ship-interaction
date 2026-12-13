@@ -28,11 +28,13 @@ export function nmToLatLng(yNm, xNm) {
   return [ANCHOR_LAT + northKm / KM_PER_DEG_LAT, ANCHOR_LON + eastKm / KM_PER_DEG_LON];
 }
 
-function latLngToYNm(lat, lng) {
+function latLngToBisectorDistanceNm(lat, lng, angleDeg) {
   const eastKm = (lng - ANCHOR_LON) * KM_PER_DEG_LON;
   const northKm = (lat - ANCHOR_LAT) * KM_PER_DEG_LAT;
-  const yKm = -eastKm * Math.cos(BASE_ANGLE_RAD) - northKm * Math.sin(BASE_ANGLE_RAD);
-  return yKm / NM_TO_KM;
+  const yNm = (-eastKm * Math.cos(BASE_ANGLE_RAD) - northKm * Math.sin(BASE_ANGLE_RAD)) / NM_TO_KM;
+  const xNm = (-eastKm * Math.sin(BASE_ANGLE_RAD) + northKm * Math.cos(BASE_ANGLE_RAD)) / NM_TO_KM;
+  const halfAngleRad = (angleDeg * (Math.PI / 180)) / 2;
+  return yNm * Math.cos(halfAngleRad) + xNm * Math.sin(halfAngleRad);
 }
 
 function createTurbineIcon(turbineY) {
@@ -45,7 +47,7 @@ function createTurbineIcon(turbineY) {
         <line x1="0" y1="0" x2="0" y2="14" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
       </svg>
       <div class="turbine-label" style="position:absolute;left:50%;top:-18px;transform:translateX(-50%);white-space:nowrap;font-family:'STIX Two Text',Georgia,serif;font-size:11px;font-weight:600;color:#15803d;background:rgba(255,255,255,0.88);padding:0 4px;border:1px solid #bbf7d0;">
-        Turbine (y = ${turbineY.toFixed(1)} NM)
+        Turbine (d = ${turbineY.toFixed(1)} NM)
       </div>
     </div>
   `;
@@ -248,7 +250,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     }).addTo(staticLayer);
 
     const crossSectionMaxX = Math.max(4, res.muRight + 2.5);
-    L.polyline([nmToLatLng(state.turbineY, -4), nmToLatLng(state.turbineY, crossSectionMaxX)], {
+    L.polyline([nmToLatLng(res.yTurbine, -4), nmToLatLng(res.yTurbine, crossSectionMaxX)], {
       color: '#94a3b8',
       weight: 1.2,
       dashArray: '3,3',
@@ -289,38 +291,34 @@ export function createMapChart(container, { onTurbineDrag }) {
     });
     L.marker(refLatLng, { icon: refIcon, interactive: false }).addTo(staticLayer);
 
-    // 4. Meetlintjes: afstand vanaf splitsingspunt (0,0) en loodrechte afstanden tot beide ±2σ vaargeulranden
-    const turbineLatLng = nmToLatLng(state.turbineY, res.xTurbine);
-    const distToSplit = Math.hypot(state.turbineY, res.xTurbine);
-    if (distToSplit >= 0.3) {
+    // 4. Meetlintjes: hemelsbrede afstand vanaf splitsingspunt (0,0) en loodrechte afstanden tot beide ±2σ vaargeulranden
+    const turbineLatLng = nmToLatLng(res.yTurbine, res.xTurbine);
+    if (state.turbineY >= 0.3) {
       addMeasureTape(
         staticLayer,
         nmToLatLng(0, 0),
         turbineLatLng,
-        `${distToSplit.toFixed(1)} NM`
+        `${state.turbineY.toFixed(1)} NM`
       );
     }
 
-    const straightClearance = res.xTurbine - laneHalfWidth;
-    if (straightClearance > 0.05) {
+    const clearance = res.xTurbine - laneHalfWidth;
+    if (clearance > 0.05) {
       addMeasureTape(
         staticLayer,
-        nmToLatLng(state.turbineY, laneHalfWidth),
+        nmToLatLng(res.yTurbine, laneHalfWidth),
         turbineLatLng,
-        `${straightClearance.toFixed(1)} NM`
+        `${clearance.toFixed(1)} NM`
       );
-    }
 
-    const northClearance = 0.5 * state.turbineY * Math.sin(thetaRad) - laneHalfWidth;
-    if (northClearance > 0.05) {
-      const s = state.turbineY * Math.cos(thetaRad) + res.xTurbine * Math.sin(thetaRad);
+      const s = res.yTurbine * Math.cos(thetaRad) + res.xTurbine * Math.sin(thetaRad);
       const edgeY = s * Math.cos(thetaRad) + laneHalfWidth * Math.sin(thetaRad);
       const edgeX = s * Math.sin(thetaRad) - laneHalfWidth * Math.cos(thetaRad);
       addMeasureTape(
         staticLayer,
         nmToLatLng(edgeY, edgeX),
         turbineLatLng,
-        `${northClearance.toFixed(1)} NM`
+        `${clearance.toFixed(1)} NM`
       );
     }
 
@@ -347,18 +345,18 @@ export function createMapChart(container, { onTurbineDrag }) {
 
       turbineMarker.on('drag', (event) => {
         const { lat, lng } = event.target.getLatLng();
-        const rawY = latLngToYNm(lat, lng);
-        const clampedY = Math.max(0, Math.min(20, rawY));
-        const roundedY = Math.round(clampedY * 10) / 10;
-        const { xTurbine } = calculateTriangleProbability(roundedY, state);
-        event.target.setLatLng(nmToLatLng(roundedY, xTurbine));
-        onTurbineDrag(roundedY);
+        const rawD = latLngToBisectorDistanceNm(lat, lng, state.angleDeg);
+        const clampedD = Math.max(0, Math.min(20, rawD));
+        const roundedD = Math.round(clampedD * 10) / 10;
+        const { yTurbine, xTurbine } = calculateTriangleProbability(roundedD, state);
+        event.target.setLatLng(nmToLatLng(yTurbine, xTurbine));
+        onTurbineDrag(roundedD);
       });
     } else {
       turbineMarker.setLatLng(turbineLatLng);
       const labelEl = turbineMarker.getElement()?.querySelector('.turbine-label');
       if (labelEl) {
-        labelEl.textContent = `Turbine (y = ${state.turbineY.toFixed(1)} NM)`;
+        labelEl.textContent = `Turbine (d = ${state.turbineY.toFixed(1)} NM)`;
       }
     }
   }

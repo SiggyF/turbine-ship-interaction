@@ -54,7 +54,7 @@
                     <span id="turbineClearance"></span>
                 </div>
                 <p class="text-sm text-slate-700 mt-3 leading-relaxed">
-                    Cumulatieve kans (integraal over de staarten van beide normale verdelingen) dat een schip binnen de veiligheidsstraal (<span class="italic">R</span> = 0.27 NM / 500 m) van de turbine passeert op afstand <span id="yPosText" class="text-slate-950 font-semibold font-mono">y = 1.5 NM</span>.
+                    Cumulatieve kans (integraal over de staarten van beide normale verdelingen) dat een schip binnen de veiligheidsstraal (<span class="italic">R</span> = 0.27 NM / 500 m) van de turbine passeert op hemelsbrede afstand <span id="yPosText" class="text-slate-950 font-semibold font-mono">d = 1.5 NM</span>.
                 </p>
             </div>
 
@@ -68,7 +68,7 @@
                 <!-- Slider 1: Turbine Positie in de punt -->
                 <div>
                     <div class="flex justify-between text-sm mb-1">
-                        <label for="sliderTurbine" class="font-medium text-slate-800">Positie turbine in splitsing (<span class="italic">y</span>)</label>
+                        <label for="sliderTurbine" class="font-medium text-slate-800">Afstand tot splitsing (<span class="italic">d</span>)</label>
                         <span id="valTurbine" class="font-mono text-slate-950 font-semibold">1.5 NM</span>
                     </div>
                     <input type="range" id="sliderTurbine" min="0" max="20" step="0.1" value="1.5" class="w-full">
@@ -112,7 +112,7 @@
             <div class="paper-card p-5 text-sm text-slate-700 space-y-2.5 leading-relaxed">
                 <h4 class="font-bold text-slate-950 border-b border-slate-200 pb-1.5">Wiskundige Formulering</h4>
                 <p>1. Vóór de splitsing (<span class="italic">y</span> &lt; 0) volgt het scheepvaartverkeer een normale verdeling rond de as (<span class="italic">x</span> = 0).</p>
-                <p>2. Vanaf <span class="italic">y</span> = 0 blijft één stroom rechtdoor (<span class="italic">&mu;</span><sub>L</sub> = 0) en buigt de noordelijke stroom af onder hoek <span class="italic">&theta;</span> met <span class="italic">&mu;</span><sub>R</sub>(<span class="italic">y</span>) = <span class="italic">y</span> &middot; tan(<span class="italic">&theta;</span>). De turbine staat halverwege op <span class="italic">x</span><sub>T</sub>(<span class="italic">y</span>) = &frac12; <span class="italic">y</span> &middot; tan(<span class="italic">&theta;</span>).</p>
+                <p>2. Vanaf <span class="italic">y</span> = 0 blijft één stroom rechtdoor (<span class="italic">&mu;</span><sub>L</sub> = 0) en buigt de noordelijke stroom af onder hoek <span class="italic">&theta;</span>. Op hemelsbrede afstand <span class="italic">d</span> langs de bissectrice (<span class="italic">&theta;</span>/2) ligt de turbine op (<span class="italic">y</span><sub>T</sub>, <span class="italic">x</span><sub>T</sub>) = (<span class="italic">d</span> cos(<span class="italic">&theta;</span>/2), <span class="italic">d</span> sin(<span class="italic">&theta;</span>/2)) met <span class="italic">&mu;</span><sub>R</sub> = <span class="italic">y</span><sub>T</sub> &middot; tan(<span class="italic">&theta;</span>).</p>
                 <p>3. De trefkans binnen [<span class="italic">x</span><sub>T</sub> &minus; <span class="italic">R</span>, <span class="italic">x</span><sub>T</sub> + <span class="italic">R</span>] volgt uit het gewogen verschil van de cumulatieve normale verdelingen via de <span class="font-semibold text-slate-950">Error Function erf(&middot;)</span>.</p>
             </div>
 
@@ -176,8 +176,8 @@
 
                 <!-- Chart 3: Probability vs Distance Y -->
                 <div class="paper-card p-4 flex flex-col">
-                    <h3 class="text-sm font-bold text-slate-950">Figuur 3: Risicoverloop <span class="italic font-normal">P(y)</span> over afstand</h3>
-                    <p class="text-xs italic text-slate-600 mb-2">Cumulatieve kans als functie van positie <span class="italic">y</span></p>
+                    <h3 class="text-sm font-bold text-slate-950">Figuur 3: Risicoverloop <span class="italic font-normal">P(d)</span> over afstand</h3>
+                    <p class="text-xs italic text-slate-600 mb-2">Cumulatieve kans als functie van hemelsbrede afstand <span class="italic">d</span></p>
                     <div id="curveContainer" class="w-full h-[220px] paper-inset relative"></div>
                 </div>
 
