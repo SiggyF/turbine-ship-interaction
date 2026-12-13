@@ -18,7 +18,7 @@ export const REFERENCE_BUFFER_NM = 2.0;
 /**
  * Bereken de kans dat een schip binnen de veiligheidsstraal van de turbine vaart op afstand y (NM).
  * Eén baan loopt rechtdoor (muLeft = 0), de andere takt naar het noorden af onder hoek theta (muRight = y * tan(theta)).
- * De turbine staat op de bissectrice tussen beide banen: xTurbine = y * tan(theta / 2).
+ * De turbine staat halverwege beide banen op de dwarsdoorsnede: xTurbine = 0.5 * y * tan(theta).
  * @param {number} y - Positie van de turbine na de splitsing (NM)
  * @param {{ angleDeg: number, sigma: number, splitRatio: number, radius?: number }} params
  * @returns {{ prob: number, xBound: number, xTurbine: number, muLeft: number, muRight: number }}
@@ -28,10 +28,9 @@ export function calculateTriangleProbability(
   { angleDeg, sigma, splitRatio, radius = TURBINE_SAFETY_RADIUS_NM }
 ) {
   const thetaRad = angleDeg * (Math.PI / 180);
-  const halfAngleRad = thetaRad / 2;
   const muLeft = 0;
   const muRight = y * Math.tan(thetaRad);
-  const xTurbine = y * Math.tan(halfAngleRad);
+  const xTurbine = 0.5 * muRight;
   const xBound = radius;
 
   const probLeft =
