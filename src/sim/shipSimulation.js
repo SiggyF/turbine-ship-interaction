@@ -64,7 +64,7 @@ export function createShipSimulation({ getState, getMapChart }) {
         // Vloeiende kwadratische Bezier-bocht van (-L, 0) via (0, 0) naar (L cos θ, L sin θ)
         const t = (nextS + TURN_HALF_LEN_NM) / (2 * TURN_HALF_LEN_NM);
         const omt = 1 - t;
-        const cy = t * t * TURN_HALF_LEN_NM * cosTheta;
+        const cy = (-omt * omt + t * t * cosTheta) * TURN_HALF_LEN_NM;
         const cx = t * t * TURN_HALF_LEN_NM * sinTheta;
         const ty = omt + t * cosTheta;
         const tx = t * sinTheta;
