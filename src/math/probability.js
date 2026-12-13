@@ -34,13 +34,13 @@ export function calculateTriangleProbability(
   const muRight = yTurbine * Math.tan(thetaRad);
   const xBound = radius;
 
-  const probLeft =
-    normalCDF(xTurbine + xBound, muLeft, sigma) -
-    normalCDF(xTurbine - xBound, muLeft, sigma);
-  const probRight =
-    normalCDF(xTurbine + xBound, muRight, sigma) -
-    normalCDF(xTurbine - xBound, muRight, sigma);
-  const totalProb = splitRatio * probLeft + (1 - splitRatio) * probRight;
+  // Loodrechte afstand van het turbinecentrum tot beide vaarweg-assen is d * sin(theta / 2)
+  const perpDist = d * Math.sin(halfAngleRad);
+  const probStraight =
+    normalCDF(perpDist + xBound, 0, sigma) - normalCDF(perpDist - xBound, 0, sigma);
+  const probNorth =
+    normalCDF(perpDist + xBound, 0, sigma) - normalCDF(perpDist - xBound, 0, sigma);
+  const totalProb = splitRatio * probStraight + (1 - splitRatio) * probNorth;
 
   return {
     prob: totalProb,

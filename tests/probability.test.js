@@ -55,12 +55,13 @@ test('calculateTurbineClearance returns positive clearance outside ±2 sigma lan
   assert.ok(Math.abs(clearance - expected) < 1e-12);
 });
 
-test('solveEqualRiskDistance finds d where split probability matches reference', () => {
+test('solveEqualRiskDistance finds d where clearance equals 2 NM reference buffer', () => {
   const params = { angleDeg: 30, sigma: 0.5, splitRatio: 0.5 };
   const dStar = solveEqualRiskDistance(params);
   const pAtStar = calculateTriangleProbability(dStar, params).prob;
   const pRef = calculateReferenceProbability(params).prob;
+  const clearanceAtStar = calculateTurbineClearance(dStar, params);
 
-  assert.ok(dStar > 5 && dStar < 20);
   assert.ok(Math.abs(pAtStar - pRef) < 1e-12);
+  assert.ok(Math.abs(clearanceAtStar - 2.0) < 1e-5);
 });

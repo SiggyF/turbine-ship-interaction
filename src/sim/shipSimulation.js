@@ -26,14 +26,16 @@ export function createShipSimulation({ getState, getMapChart }) {
     let activeShips = 0;
 
     for (const ship of ships) {
-      ship.y += ship.speed;
-      if (ship.y <= 22.5) activeShips++;
+      ship.s += ship.speed;
+      if (ship.s <= 22.5) activeShips++;
 
-      if (ship.y <= 0) {
+      if (ship.s <= 0 || ship.goLeft) {
+        ship.y = ship.s;
         ship.x = ship.offset;
       } else {
-        const centerLine = ship.goLeft ? 0 : ship.y * Math.tan(thetaRad);
-        ship.x = centerLine + ship.offset;
+        // Loodrechte spreiding t.o.v. de noordelijke aftakking (onder hoek theta)
+        ship.y = ship.s * Math.cos(thetaRad) - ship.offset * Math.sin(thetaRad);
+        ship.x = ship.s * Math.sin(thetaRad) + ship.offset * Math.cos(thetaRad);
       }
 
       if (
@@ -44,7 +46,7 @@ export function createShipSimulation({ getState, getMapChart }) {
       }
     }
 
-    const visibleShips = ships.filter((s) => s.y >= -2 && s.y <= 22);
+    const visibleShips = ships.filter((s) => s.s >= -2 && s.s <= 22);
     mapChart.renderShips(visibleShips);
 
     if (activeShips > 0) {
@@ -60,10 +62,11 @@ export function createShipSimulation({ getState, getMapChart }) {
     const randomNormal = d3.randomNormal(0, state.sigma);
 
     ships = Array.from({ length: 10000 }, () => ({
-      y: -2 - Math.random() * 24,
+      s: -2 - Math.random() * 24,
       speed: 0.075 + Math.random() * 0.035,
       goLeft: Math.random() < state.splitRatio,
       offset: randomNormal(),
+      y: 0,
       x: 0,
       inDanger: false,
     }));
