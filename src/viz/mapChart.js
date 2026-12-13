@@ -1,5 +1,9 @@
 import L from 'leaflet';
-import { calculateReferenceProbability, calculateTriangleProbability } from '../math/probability.js';
+import {
+  NM_TO_KM,
+  calculateReferenceProbability,
+  calculateTriangleProbability,
+} from '../math/probability.js';
 
 // Ankerpunt midden in de noordelijke (westgaande) baan van Terschelling-German Bight
 // Hoofd-as loopt ~17° zuidelijk van pal west (WSW ~253°, langs de bestaande baan)
@@ -10,21 +14,24 @@ const KM_PER_DEG_LAT = 110.574;
 const KM_PER_DEG_LON = 111.32 * Math.cos((ANCHOR_LAT * Math.PI) / 180);
 
 /**
- * Converteer modelcoördinaten (yKm langs de splitsingsas naar WZW, xKm loodrecht naar NNW) naar [lat, lon].
- * @param {number} yKm
- * @param {number} xKm
+ * Converteer modelcoördinaten (yNm langs de splitsingsas naar WZW, xNm loodrecht naar NNW) naar [lat, lon].
+ * @param {number} yNm
+ * @param {number} xNm
  * @returns {[number, number]}
  */
-export function kmToLatLng(yKm, xKm) {
+export function nmToLatLng(yNm, xNm) {
+  const yKm = yNm * NM_TO_KM;
+  const xKm = xNm * NM_TO_KM;
   const eastKm = -yKm * Math.cos(BASE_ANGLE_RAD) - xKm * Math.sin(BASE_ANGLE_RAD);
   const northKm = -yKm * Math.sin(BASE_ANGLE_RAD) + xKm * Math.cos(BASE_ANGLE_RAD);
   return [ANCHOR_LAT + northKm / KM_PER_DEG_LAT, ANCHOR_LON + eastKm / KM_PER_DEG_LON];
 }
 
-function latLngToYKm(lat, lng) {
+function latLngToYNm(lat, lng) {
   const eastKm = (lng - ANCHOR_LON) * KM_PER_DEG_LON;
   const northKm = (lat - ANCHOR_LAT) * KM_PER_DEG_LAT;
-  return -eastKm * Math.cos(BASE_ANGLE_RAD) - northKm * Math.sin(BASE_ANGLE_RAD);
+  const yKm = -eastKm * Math.cos(BASE_ANGLE_RAD) - northKm * Math.sin(BASE_ANGLE_RAD);
+  return yKm / NM_TO_KM;
 }
 
 function createTurbineIcon(turbineY) {
@@ -37,7 +44,7 @@ function createTurbineIcon(turbineY) {
         <line x1="0" y1="0" x2="0" y2="14" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
       </svg>
       <div class="turbine-label" style="position:absolute;left:50%;top:-18px;transform:translateX(-50%);white-space:nowrap;font-family:'STIX Two Text',Georgia,serif;font-size:11px;font-weight:600;color:#15803d;background:rgba(255,255,255,0.88);padding:0 4px;border:1px solid #bbf7d0;">
-        Turbine (y = ${turbineY.toFixed(1)} km)
+        Turbine (y = ${turbineY.toFixed(1)} NM)
       </div>
     </div>
   `;
@@ -51,7 +58,7 @@ function createTurbineIcon(turbineY) {
 
 /**
  * Initialiseer het bovenaanzicht (Figuur 1) op een echte Noordzeekaart met Leaflet.
- * Schepen varen van rechts/oost (y = -3 km) naar links/west (y = +11 km).
+ * Schepen varen van rechts/oost (y = -2 NM) naar links/west (y = +12 NM).
  * @param {HTMLElement} container
  * @param {{ onTurbineDrag: (newY: number) => void }} callbacks
  */
@@ -103,8 +110,8 @@ export function createMapChart(container, { onTurbineDrag }) {
   function addDirectionArrow(layer, yStart, xStart, yEnd, xEnd, frac) {
     const ym = yStart + (yEnd - yStart) * frac;
     const xm = xStart + (xEnd - xStart) * frac;
-    const p1 = map.latLngToLayerPoint(kmToLatLng(yStart, xStart));
-    const p2 = map.latLngToLayerPoint(kmToLatLng(yEnd, xEnd));
+    const p1 = map.latLngToLayerPoint(nmToLatLng(yStart, xStart));
+    const p2 = map.latLngToLayerPoint(nmToLatLng(yEnd, xEnd));
     const angleDeg = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
 
     const arrowIcon = L.divIcon({
@@ -113,29 +120,29 @@ export function createMapChart(container, { onTurbineDrag }) {
       iconSize: [0, 0],
       iconAnchor: [0, 0],
     });
-    L.marker(kmToLatLng(ym, xm), { icon: arrowIcon, interactive: false }).addTo(layer);
+    L.marker(nmToLatLng(ym, xm), { icon: arrowIcon, interactive: false }).addTo(layer);
   }
 
   function update(state, res) {
     staticLayer.clearLayers();
 
     const thetaRad = state.angleDeg * (Math.PI / 180);
-    const yMax = 22;
-    const yMin = -3;
+    const yMax = 12;
+    const yMin = -2;
     const laneHalfWidth = 1.5 * state.sigma;
 
-    // 1. Inkomende vaarweg vanuit oost/rechts (y = -3 tot 0)
+    // 1. Inkomende vaarweg vanuit oost/rechts (y = -2 tot 0 NM)
     L.polygon(
       [
-        kmToLatLng(yMin, -laneHalfWidth),
-        kmToLatLng(yMin, laneHalfWidth),
-        kmToLatLng(0, laneHalfWidth),
-        kmToLatLng(0, -laneHalfWidth),
+        nmToLatLng(yMin, -laneHalfWidth),
+        nmToLatLng(yMin, laneHalfWidth),
+        nmToLatLng(0, laneHalfWidth),
+        nmToLatLng(0, -laneHalfWidth),
       ],
       { stroke: false, fillColor: '#0ea5e9', fillOpacity: 0.18, interactive: false }
     ).addTo(staticLayer);
 
-    L.polyline([kmToLatLng(yMin, 0), kmToLatLng(0, 0)], {
+    L.polyline([nmToLatLng(yMin, 0), nmToLatLng(0, 0)], {
       color: '#0284c7',
       weight: 2,
       dashArray: '6,4',
@@ -148,35 +155,33 @@ export function createMapChart(container, { onTurbineDrag }) {
     const xNorthEnd = yMax * Math.tan(thetaRad);
     const northVertHalf = laneHalfWidth / Math.cos(thetaRad);
 
-    // Rechtdoorgaande baan (in lijn met bestaande baan)
     L.polygon(
       [
-        kmToLatLng(0, -laneHalfWidth),
-        kmToLatLng(0, laneHalfWidth),
-        kmToLatLng(yMax, laneHalfWidth),
-        kmToLatLng(yMax, -laneHalfWidth),
+        nmToLatLng(0, -laneHalfWidth),
+        nmToLatLng(0, laneHalfWidth),
+        nmToLatLng(yMax, laneHalfWidth),
+        nmToLatLng(yMax, -laneHalfWidth),
       ],
       { stroke: false, fillColor: '#0ea5e9', fillOpacity: 0.18, interactive: false }
     ).addTo(staticLayer);
 
-    // Noordelijke aftakking
     L.polygon(
       [
-        kmToLatLng(0, -laneHalfWidth),
-        kmToLatLng(0, laneHalfWidth),
-        kmToLatLng(yMax, xNorthEnd + northVertHalf),
-        kmToLatLng(yMax, xNorthEnd - northVertHalf),
+        nmToLatLng(0, -laneHalfWidth),
+        nmToLatLng(0, laneHalfWidth),
+        nmToLatLng(yMax, xNorthEnd + northVertHalf),
+        nmToLatLng(yMax, xNorthEnd - northVertHalf),
       ],
       { stroke: false, fillColor: '#0ea5e9', fillOpacity: 0.18, interactive: false }
     ).addTo(staticLayer);
 
     const boundaryLines = [
-      [kmToLatLng(yMin, -laneHalfWidth), kmToLatLng(0, -laneHalfWidth)],
-      [kmToLatLng(yMin, laneHalfWidth), kmToLatLng(0, laneHalfWidth)],
-      [kmToLatLng(0, -laneHalfWidth), kmToLatLng(yMax, -laneHalfWidth)],
-      [kmToLatLng(0, laneHalfWidth), kmToLatLng(yMax, laneHalfWidth)],
-      [kmToLatLng(0, -laneHalfWidth), kmToLatLng(yMax, xNorthEnd - northVertHalf)],
-      [kmToLatLng(0, laneHalfWidth), kmToLatLng(yMax, xNorthEnd + northVertHalf)],
+      [nmToLatLng(yMin, -laneHalfWidth), nmToLatLng(0, -laneHalfWidth)],
+      [nmToLatLng(yMin, laneHalfWidth), nmToLatLng(0, laneHalfWidth)],
+      [nmToLatLng(0, -laneHalfWidth), nmToLatLng(yMax, -laneHalfWidth)],
+      [nmToLatLng(0, laneHalfWidth), nmToLatLng(yMax, laneHalfWidth)],
+      [nmToLatLng(0, -laneHalfWidth), nmToLatLng(yMax, xNorthEnd - northVertHalf)],
+      [nmToLatLng(0, laneHalfWidth), nmToLatLng(yMax, xNorthEnd + northVertHalf)],
     ];
     for (const pts of boundaryLines) {
       L.polyline(pts, {
@@ -188,7 +193,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     }
 
     for (const xEnd of [0, xNorthEnd]) {
-      L.polyline([kmToLatLng(0, 0), kmToLatLng(yMax, xEnd)], {
+      L.polyline([nmToLatLng(0, 0), nmToLatLng(yMax, xEnd)], {
         color: '#0284c7',
         weight: 2,
         dashArray: '6,4',
@@ -199,27 +204,27 @@ export function createMapChart(container, { onTurbineDrag }) {
     }
 
     // 3. Splitsingslijn (y = 0) en dwarsdoorsnede-lijn bij turbine
-    L.polyline([kmToLatLng(0, -6.8), kmToLatLng(0, 6.8)], {
+    L.polyline([nmToLatLng(0, -4), nmToLatLng(0, 4)], {
       color: '#475569',
       weight: 1.2,
       dashArray: '4,3',
       interactive: false,
     }).addTo(staticLayer);
 
-    const crossSectionMaxX = Math.max(6.8, res.muRight + 4);
-    L.polyline([kmToLatLng(state.turbineY, -6.8), kmToLatLng(state.turbineY, crossSectionMaxX)], {
+    const crossSectionMaxX = Math.max(4, res.muRight + 2.5);
+    L.polyline([nmToLatLng(state.turbineY, -4), nmToLatLng(state.turbineY, crossSectionMaxX)], {
       color: '#94a3b8',
       weight: 1.2,
       dashArray: '3,3',
       interactive: false,
     }).addTo(staticLayer);
 
-    // 3b. Referentie-turbine langs de rechtdoorlopende vaarweg (y = -1.5 km, 2 NM buffer buiten vaargeulrand)
+    // 3b. Referentie-turbine langs de rechtdoorlopende vaarweg (y = -1.0 NM, 2.0 NM buffer buiten vaargeulrand)
     const ref = calculateReferenceProbability(state);
-    const refLatLng = kmToLatLng(-1.5, ref.xRef);
+    const refLatLng = nmToLatLng(-1.0, ref.xRef);
     const refProbLabel = ref.prob.toExponential(2);
     L.circle(refLatLng, {
-      radius: ref.xBound * 1000,
+      radius: ref.xBound * NM_TO_KM * 1000,
       color: '#475569',
       weight: 1.2,
       dashArray: '4,3',
@@ -248,11 +253,11 @@ export function createMapChart(container, { onTurbineDrag }) {
     });
     L.marker(refLatLng, { icon: refIcon, interactive: false }).addTo(staticLayer);
 
-    // 4. Veiligheidszone (R = 500 m in echte meters) + versleepbare windturbine op bissectrice
-    const turbineLatLng = kmToLatLng(state.turbineY, res.xTurbine);
+    // 4. Veiligheidszone (500 m in echte meters) + versleepbare windturbine op bissectrice
+    const turbineLatLng = nmToLatLng(state.turbineY, res.xTurbine);
     if (!turbineCircle) {
       turbineCircle = L.circle(turbineLatLng, {
-        radius: res.xBound * 1000,
+        radius: res.xBound * NM_TO_KM * 1000,
         color: '#16a34a',
         weight: 1.5,
         fillColor: '#16a34a',
@@ -261,7 +266,7 @@ export function createMapChart(container, { onTurbineDrag }) {
       }).addTo(turbineLayer);
     } else {
       turbineCircle.setLatLng(turbineLatLng);
-      turbineCircle.setRadius(res.xBound * 1000);
+      turbineCircle.setRadius(res.xBound * NM_TO_KM * 1000);
     }
 
     if (!turbineMarker) {
@@ -272,18 +277,18 @@ export function createMapChart(container, { onTurbineDrag }) {
 
       turbineMarker.on('drag', (event) => {
         const { lat, lng } = event.target.getLatLng();
-        const rawY = latLngToYKm(lat, lng);
-        const clampedY = Math.max(0, Math.min(20, rawY));
+        const rawY = latLngToYNm(lat, lng);
+        const clampedY = Math.max(0, Math.min(12, rawY));
         const roundedY = Math.round(clampedY * 10) / 10;
         const { xTurbine } = calculateTriangleProbability(roundedY, state);
-        event.target.setLatLng(kmToLatLng(roundedY, xTurbine));
+        event.target.setLatLng(nmToLatLng(roundedY, xTurbine));
         onTurbineDrag(roundedY);
       });
     } else {
       turbineMarker.setLatLng(turbineLatLng);
       const labelEl = turbineMarker.getElement()?.querySelector('.turbine-label');
       if (labelEl) {
-        labelEl.textContent = `Turbine (y = ${state.turbineY.toFixed(1)} km)`;
+        labelEl.textContent = `Turbine (y = ${state.turbineY.toFixed(1)} NM)`;
       }
     }
   }
@@ -309,7 +314,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     for (let i = 0; i < visibleShips.length; i++) {
       const ship = visibleShips[i];
       const marker = shipMarkers[i];
-      marker.setLatLng(kmToLatLng(ship.y, ship.x));
+      marker.setLatLng(nmToLatLng(ship.y, ship.x));
       marker.setStyle({
         fillColor: ship.inDanger ? '#fb7185' : '#38bdf8',
         fillOpacity: ship.inDanger ? 0.5 : 0.25,

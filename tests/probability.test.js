@@ -14,7 +14,7 @@ test('normalCDF and normalPDF match standard normal properties', () => {
 });
 
 test('calculateTriangleProbability decreases monotonically with y', () => {
-  const params = { angleDeg: 30, sigma: 0.8, splitRatio: 0.5 };
+  const params = { angleDeg: 30, sigma: 0.5, splitRatio: 0.5 };
   const p0 = calculateTriangleProbability(0, params).prob;
   const p2 = calculateTriangleProbability(2, params).prob;
   const p8 = calculateTriangleProbability(8, params).prob;
@@ -26,8 +26,8 @@ test('calculateTriangleProbability decreases monotonically with y', () => {
 
 test('calculateReferenceProbability computes 2 NM buffer probability', () => {
   const ref = calculateReferenceProbability({
-    sigma: 0.8,
+    sigma: 0.5,
   });
-  assert.ok(Math.abs(ref.xRef - 4.904) < 1e-12);
-  assert.ok(ref.prob > 0 && ref.prob < 1e-6);
+  assert.ok(Math.abs(ref.xRef - 2.75) < 1e-12);
+  assert.ok(ref.prob > 0 && ref.prob < 1e-5);
 });

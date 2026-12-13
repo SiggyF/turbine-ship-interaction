@@ -7,9 +7,9 @@ import { createCurveChart } from './viz/curveChart.js';
 import { createShipSimulation } from './sim/shipSimulation.js';
 
 const state = {
-  turbineY: 2.0,
+  turbineY: 1.5,
   angleDeg: 30,
-  sigma: 0.8,
+  sigma: 0.5,
   splitRatio: 0.5,
 };
 
@@ -51,10 +51,10 @@ function updateAll() {
 
   elements.probValue.textContent = res.prob.toExponential(2);
 
-  elements.yPosText.textContent = `y = ${state.turbineY.toFixed(1)} km`;
-  elements.valTurbine.textContent = `${state.turbineY.toFixed(1)} km`;
+  elements.yPosText.textContent = `y = ${state.turbineY.toFixed(1)} NM`;
+  elements.valTurbine.textContent = `${state.turbineY.toFixed(1)} NM`;
   elements.valAngle.textContent = `${state.angleDeg}°`;
-  elements.valSigma.textContent = `${state.sigma.toFixed(2)} km`;
+  elements.valSigma.textContent = `${state.sigma.toFixed(2)} NM`;
   elements.valSplit.textContent = `${Math.round(state.splitRatio * 100)}% / ${Math.round(
     (1 - state.splitRatio) * 100
   )}%`;

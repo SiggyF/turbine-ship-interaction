@@ -21,14 +21,14 @@ export function createPdfChart(container) {
       .attr('width', width)
       .attr('height', height);
 
-    scales.x = d3.scaleLinear().domain([-6, 16]).range([margin.left, width - margin.right]);
+    scales.x = d3.scaleLinear().domain([-3, 10]).range([margin.left, width - margin.right]);
     scales.y = d3.scaleLinear().domain([0, 0.8]).range([height - margin.bottom, margin.top]);
 
     svg
       .append('g')
       .attr('class', 'x-axis text-slate-700')
       .attr('transform', `translate(0, ${height - margin.bottom})`)
-      .call(d3.axisBottom(scales.x).ticks(7).tickFormat((d) => `${d}km`));
+      .call(d3.axisBottom(scales.x).ticks(7).tickFormat((d) => `${d} NM`));
 
     svg
       .append('g')
@@ -43,7 +43,7 @@ export function createPdfChart(container) {
     const content = svg.select('.pdf-content');
     content.selectAll('*').remove();
 
-    const xValues = d3.range(-6, 16.05, 0.1);
+    const xValues = d3.range(-3, 10.05, 0.05);
     const data = xValues.map((x) => {
       const pdfL = state.splitRatio * normalPDF(x, res.muLeft, state.sigma);
       const pdfR = (1 - state.splitRatio) * normalPDF(x, res.muRight, state.sigma);

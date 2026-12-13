@@ -3,27 +3,29 @@ import normalPDF from '@stdlib/stats-base-dists-normal-pdf';
 
 export { normalCDF, normalPDF };
 
-/**
- * Vaste veiligheidsstraal rondom de windturbine (km).
- */
-export const TURBINE_SAFETY_RADIUS_KM = 0.5;
+export const NM_TO_KM = 1.852;
 
 /**
- * Standaard bufferzone uit het Afwegingskader Noordzee: 2 zeemijl (3.704 km) buiten de vaarwegrand.
+ * Vaste veiligheidsstraal rondom de windturbine (500 m = 0.27 NM).
  */
-export const REFERENCE_BUFFER_KM = 3.704;
+export const TURBINE_SAFETY_RADIUS_NM = 0.5 / NM_TO_KM;
 
 /**
- * Bereken de kans dat een schip binnen de veiligheidsstraal van de turbine vaart op afstand y.
+ * Standaard bufferzone uit het Afwegingskader Noordzee: 2.0 NM buiten de vaarwegrand.
+ */
+export const REFERENCE_BUFFER_NM = 2.0;
+
+/**
+ * Bereken de kans dat een schip binnen de veiligheidsstraal van de turbine vaart op afstand y (NM).
  * Eén baan loopt rechtdoor (muLeft = 0), de andere takt naar het noorden af onder hoek theta (muRight = y * tan(theta)).
  * De turbine staat op de bissectrice tussen beide banen: xTurbine = y * tan(theta / 2).
- * @param {number} y - Positie van de turbine na de splitsing (km)
+ * @param {number} y - Positie van de turbine na de splitsing (NM)
  * @param {{ angleDeg: number, sigma: number, splitRatio: number, radius?: number }} params
  * @returns {{ prob: number, xBound: number, xTurbine: number, muLeft: number, muRight: number }}
  */
 export function calculateTriangleProbability(
   y,
-  { angleDeg, sigma, splitRatio, radius = TURBINE_SAFETY_RADIUS_KM }
+  { angleDeg, sigma, splitRatio, radius = TURBINE_SAFETY_RADIUS_NM }
 ) {
   const thetaRad = angleDeg * (Math.PI / 180);
   const halfAngleRad = thetaRad / 2;
@@ -51,16 +53,16 @@ export function calculateTriangleProbability(
 
 /**
  * Bereken de referentie-trefkans voor een turbine langs de rechtdoorlopende vaarweg (y < 0),
- * geplaatst op 2 NM (3.704 km) buiten de vaargeulrand (1.5 * sigma + 3.704).
- * @param {{ sigma: number, radius?: number, bufferKm?: number }} params
+ * geplaatst op 2.0 NM buiten de vaargeulrand (1.5 * sigma + 2.0 NM).
+ * @param {{ sigma: number, radius?: number, bufferNm?: number }} params
  * @returns {{ prob: number, xRef: number, xBound: number }}
  */
 export function calculateReferenceProbability({
   sigma,
-  radius = TURBINE_SAFETY_RADIUS_KM,
-  bufferKm = REFERENCE_BUFFER_KM,
+  radius = TURBINE_SAFETY_RADIUS_NM,
+  bufferNm = REFERENCE_BUFFER_NM,
 }) {
-  const xRef = 1.5 * sigma + bufferKm;
+  const xRef = 1.5 * sigma + bufferNm;
   const prob = normalCDF(xRef + radius, 0, sigma) - normalCDF(xRef - radius, 0, sigma);
 
   return {
