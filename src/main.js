@@ -48,9 +48,8 @@ const simulation = createShipSimulation({
 
 function updateAll() {
   const res = calculateTriangleProbability(state.turbineY, state);
-  const pct = (res.prob * 100).toFixed(2);
 
-  elements.probValue.textContent = `${pct}%`;
+  elements.probValue.textContent = res.prob.toExponential(2);
 
   elements.yPosText.textContent = `y = ${state.turbineY.toFixed(1)} km`;
   elements.valTurbine.textContent = `${state.turbineY.toFixed(1)} km`;

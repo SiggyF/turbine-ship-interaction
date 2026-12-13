@@ -22,7 +22,7 @@ export function createCurveChart(container) {
       .attr('height', height);
 
     scales.x = d3.scaleLinear().domain([0, 20]).range([margin.left, width - margin.right]);
-    scales.y = d3.scaleLinear().domain([0, 100]).range([height - margin.bottom, margin.top]);
+    scales.y = d3.scaleLinear().domain([0, 1]).range([height - margin.bottom, margin.top]);
 
     svg
       .append('g')
@@ -34,7 +34,7 @@ export function createCurveChart(container) {
       .append('g')
       .attr('class', 'y-axis text-slate-700')
       .attr('transform', `translate(${margin.left}, 0)`)
-      .call(d3.axisLeft(scales.y).ticks(5).tickFormat((d) => `${d}%`));
+      .call(d3.axisLeft(scales.y).ticks(5).tickFormat((d) => d.toExponential(1)));
 
     svg.append('g').attr('class', 'curve-content');
   }
@@ -46,26 +46,26 @@ export function createCurveChart(container) {
     const yValues = d3.range(0, 20.1, 0.25);
     const curveData = yValues.map((y) => ({
       y,
-      probPct: calculateTriangleProbability(y, state).prob * 100,
+      prob: calculateTriangleProbability(y, state).prob,
     }));
 
-    const maxProb = Math.max(20, d3.max(curveData, (d) => d.probPct) * 1.1);
-    scales.y.domain([0, Math.min(100, maxProb)]);
+    const maxProb = Math.max(0.2, d3.max(curveData, (d) => d.prob) * 1.1);
+    scales.y.domain([0, Math.min(1, maxProb)]);
     svg
       .select('.y-axis')
-      .call(d3.axisLeft(scales.y).ticks(5).tickFormat((d) => `${Math.round(d)}%`));
+      .call(d3.axisLeft(scales.y).ticks(5).tickFormat((d) => d.toExponential(1)));
 
     const line = d3
       .line()
       .x((d) => scales.x(d.y))
-      .y((d) => scales.y(d.probPct))
+      .y((d) => scales.y(d.prob))
       .curve(d3.curveMonotoneX);
 
     const area = d3
       .area()
       .x((d) => scales.x(d.y))
       .y0(scales.y(0))
-      .y1((d) => scales.y(d.probPct))
+      .y1((d) => scales.y(d.prob))
       .curve(d3.curveMonotoneX);
 
     content
@@ -82,9 +82,9 @@ export function createCurveChart(container) {
       .attr('stroke-width', 2.5)
       .attr('d', line);
 
-    const currentProbPct = calculateTriangleProbability(state.turbineY, state).prob * 100;
+    const currentProb = calculateTriangleProbability(state.turbineY, state).prob;
     const cx = scales.x(state.turbineY);
-    const cy = scales.y(currentProbPct);
+    const cy = scales.y(currentProb);
 
     content
       .append('line')

@@ -59,8 +59,8 @@ export function createShipSimulation({ getState, getMapChart }) {
     const state = getState();
     const randomNormal = d3.randomNormal(0, state.sigma);
 
-    ships = Array.from({ length: 300 }, () => ({
-      y: -3 - Math.random() * 20,
+    ships = Array.from({ length: 800 }, () => ({
+      y: -3 - Math.random() * 22,
       speed: 0.085 + Math.random() * 0.04,
       goLeft: Math.random() < state.splitRatio,
       offset: randomNormal(),

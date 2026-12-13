@@ -89,7 +89,7 @@ export function createMapChart(container, { onTurbineDrag }) {
   const staticLayer = L.layerGroup().addTo(map);
   const shipsPane = map.createPane('shipsInkPane');
   shipsPane.style.zIndex = '450';
-  shipsPane.style.mixBlendMode = 'multiply';
+  shipsPane.style.mixBlendMode = 'screen';
   shipsPane.style.pointerEvents = 'none';
 
   const shipsRenderer = L.canvas({ pane: 'shipsInkPane', padding: 0.5 });
@@ -217,8 +217,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     // 3b. Referentie-turbine langs de rechtdoorlopende vaarweg (y = -1.5 km, 2 NM buffer buiten vaargeulrand)
     const ref = calculateReferenceProbability(state);
     const refLatLng = kmToLatLng(-1.5, ref.xRef);
-    const refProbLabel =
-      ref.prob * 100 < 0.01 ? '< 0.01%' : `${(ref.prob * 100).toFixed(2)}%`;
+    const refProbLabel = ref.prob.toExponential(2);
     L.circle(refLatLng, {
       radius: ref.xBound * 1000,
       color: '#475569',
@@ -296,8 +295,8 @@ export function createMapChart(container, { onTurbineDrag }) {
         pane: 'shipsInkPane',
         radius: 4.5,
         stroke: false,
-        fillColor: '#1e293b',
-        fillOpacity: 0.22,
+        fillColor: '#38bdf8',
+        fillOpacity: 0.25,
         interactive: false,
       }).addTo(shipsLayer);
       shipMarkers.push(marker);
@@ -312,8 +311,8 @@ export function createMapChart(container, { onTurbineDrag }) {
       const marker = shipMarkers[i];
       marker.setLatLng(kmToLatLng(ship.y, ship.x));
       marker.setStyle({
-        fillColor: ship.inDanger ? '#be123c' : '#1e293b',
-        fillOpacity: ship.inDanger ? 0.45 : 0.22,
+        fillColor: ship.inDanger ? '#fb7185' : '#38bdf8',
+        fillOpacity: ship.inDanger ? 0.5 : 0.25,
       });
     }
   }
