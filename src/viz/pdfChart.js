@@ -43,7 +43,16 @@ export function createPdfChart(container) {
     const content = svg.select('.pdf-content');
     content.selectAll('*').remove();
 
-    const xValues = d3.range(-3, 10.05, 0.05);
+    const marginSigma = 3.2 * state.sigma;
+    const xMin = Math.min(-3, res.muLeft - marginSigma);
+    const xMax = Math.max(6, res.muRight + marginSigma);
+    scales.x.domain([xMin, xMax]);
+    svg
+      .select('.x-axis')
+      .call(d3.axisBottom(scales.x).ticks(6).tickFormat((d) => `${d} NM`));
+
+    const step = (xMax - xMin) / 240;
+    const xValues = d3.range(xMin, xMax + step * 0.5, step);
     const data = xValues.map((x) => {
       const pdfL = state.splitRatio * normalPDF(x, res.muLeft, state.sigma);
       const pdfR = (1 - state.splitRatio) * normalPDF(x, res.muRight, state.sigma);
