@@ -82,24 +82,14 @@
                     <p class="text-xs text-slate-500 mt-1 italic">Totale openingshoek tussen de twee uitgaande vaargeulen.</p>
                 </div>
 
-                <!-- Slider 3a: Vaarwegbreedte / spreiding Links -->
+                <!-- Slider 3: Vaarwegbreedte (Standaardafwijking) -->
                 <div>
                     <div class="flex justify-between text-sm mb-1">
-                        <label for="sliderSigmaLeft" class="font-medium text-slate-800">Breedte rechtdoor (<span class="italic">&sigma;</span><sub>L</sub>)</label>
-                        <span id="valSigmaLeft" class="font-mono text-slate-950 font-semibold">0.80 km</span>
+                        <label for="sliderSigma" class="font-medium text-slate-800">Vaarwegbreedte (<span class="italic">&sigma;</span>)</label>
+                        <span id="valSigma" class="font-mono text-slate-950 font-semibold">0.80 km</span>
                     </div>
-                    <input type="range" id="sliderSigmaLeft" min="0.3" max="3.0" step="0.05" value="0.80" class="w-full">
-                    <p class="text-xs text-slate-500 mt-1 italic">Standaardafwijking van de doorgaande vaarweg t.o.v. de as.</p>
-                </div>
-
-                <!-- Slider 3b: Vaarwegbreedte / spreiding Noordelijke aftakking -->
-                <div>
-                    <div class="flex justify-between text-sm mb-1">
-                        <label for="sliderSigmaRight" class="font-medium text-slate-800">Breedte noord-aftakking (<span class="italic">&sigma;</span><sub>R</sub>)</label>
-                        <span id="valSigmaRight" class="font-mono text-slate-950 font-semibold">0.80 km</span>
-                    </div>
-                    <input type="range" id="sliderSigmaRight" min="0.3" max="3.0" step="0.05" value="0.80" class="w-full">
-                    <p class="text-xs text-slate-500 mt-1 italic">Standaardafwijking van de noordelijke aftakking t.o.v. de as.</p>
+                    <input type="range" id="sliderSigma" min="0.3" max="3.0" step="0.05" value="0.80" class="w-full">
+                    <p class="text-xs text-slate-500 mt-1 italic">Standaardafwijking van de scheepsposities t.o.v. de vaarweg-as.</p>
                 </div>
 
                 <!-- Slider 4: Verdeling Rechtdoor/Noord -->
@@ -132,7 +122,7 @@
                         <p class="text-xs italic text-slate-600">Versleep de <span class="text-emerald-700 font-semibold not-italic">windturbine</span> tussen de doorgaande vaarweg en de noordelijke aftakking</p>
                     </div>
                     <div class="flex items-center gap-4 text-xs text-slate-700">
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-none bg-sky-600/15 border border-sky-700 inline-block"></span> Vaargeul (&plusmn;1.5<span class="italic">&sigma;</span><sub>L,R</sub>)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-none bg-sky-600/15 border border-sky-700 inline-block"></span> Vaargeul (&plusmn;1.5<span class="italic">&sigma;</span>)</span>
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-none bg-emerald-600/15 border border-emerald-700 inline-block"></span> Veiligheidszone (<span class="italic">R</span> = 0.5 km)</span>
                     </div>
                 </div>

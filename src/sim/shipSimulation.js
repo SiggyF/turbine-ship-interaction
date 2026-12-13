@@ -57,20 +57,16 @@ export function createShipSimulation({ getState, getMapChart }) {
 
   function spawn() {
     const state = getState();
-    const randomLeft = d3.randomNormal(0, state.sigmaLeft);
-    const randomRight = d3.randomNormal(0, state.sigmaRight);
+    const randomNormal = d3.randomNormal(0, state.sigma);
 
-    ships = Array.from({ length: 300 }, () => {
-      const goLeft = Math.random() < state.splitRatio;
-      return {
-        y: -3 - Math.random() * 14,
-        speed: 0.055 + Math.random() * 0.03,
-        goLeft,
-        offset: goLeft ? randomLeft() : randomRight(),
-        x: 0,
-        inDanger: false,
-      };
-    });
+    ships = Array.from({ length: 300 }, () => ({
+      y: -3 - Math.random() * 14,
+      speed: 0.055 + Math.random() * 0.03,
+      goLeft: Math.random() < state.splitRatio,
+      offset: randomNormal(),
+      x: 0,
+      inDanger: false,
+    }));
 
     stop();
     animate();

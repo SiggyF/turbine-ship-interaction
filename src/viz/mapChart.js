@@ -113,17 +113,15 @@ export function createMapChart(container, { onTurbineDrag }) {
     const thetaRad = state.angleDeg * (Math.PI / 180);
     const yMax = 11;
     const yMin = -3;
-    const leftHalfWidth = 1.5 * state.sigmaLeft;
-    const rightHalfWidth = 1.5 * state.sigmaRight;
-    const innerBoundAtSplit = Math.min(leftHalfWidth, rightHalfWidth);
+    const laneHalfWidth = 1.5 * state.sigma;
 
     // 1. Inkomende vaarweg vanuit oost/rechts (y = -3 tot 0)
     L.polygon(
       [
-        kmToLatLng(yMin, -leftHalfWidth),
-        kmToLatLng(yMin, rightHalfWidth),
-        kmToLatLng(0, rightHalfWidth),
-        kmToLatLng(0, -leftHalfWidth),
+        kmToLatLng(yMin, -laneHalfWidth),
+        kmToLatLng(yMin, laneHalfWidth),
+        kmToLatLng(0, laneHalfWidth),
+        kmToLatLng(0, -laneHalfWidth),
       ],
       { stroke: false, fillColor: '#0ea5e9', fillOpacity: 0.18, interactive: false }
     ).addTo(staticLayer);
@@ -139,15 +137,15 @@ export function createMapChart(container, { onTurbineDrag }) {
 
     // 2. Baan 1: rechtdoor in lijn met bestaande baan (x = 0); Baan 2: takt af naar het noorden (+theta)
     const xNorthEnd = yMax * Math.tan(thetaRad);
-    const northVertHalf = rightHalfWidth / Math.cos(thetaRad);
+    const northVertHalf = laneHalfWidth / Math.cos(thetaRad);
 
     // Rechtdoorgaande baan (in lijn met bestaande baan)
     L.polygon(
       [
-        kmToLatLng(0, -leftHalfWidth),
-        kmToLatLng(0, innerBoundAtSplit),
-        kmToLatLng(yMax, leftHalfWidth),
-        kmToLatLng(yMax, -leftHalfWidth),
+        kmToLatLng(0, -laneHalfWidth),
+        kmToLatLng(0, laneHalfWidth),
+        kmToLatLng(yMax, laneHalfWidth),
+        kmToLatLng(yMax, -laneHalfWidth),
       ],
       { stroke: false, fillColor: '#0ea5e9', fillOpacity: 0.18, interactive: false }
     ).addTo(staticLayer);
@@ -155,8 +153,8 @@ export function createMapChart(container, { onTurbineDrag }) {
     // Noordelijke aftakking
     L.polygon(
       [
-        kmToLatLng(0, -innerBoundAtSplit),
-        kmToLatLng(0, rightHalfWidth),
+        kmToLatLng(0, -laneHalfWidth),
+        kmToLatLng(0, laneHalfWidth),
         kmToLatLng(yMax, xNorthEnd + northVertHalf),
         kmToLatLng(yMax, xNorthEnd - northVertHalf),
       ],
@@ -164,12 +162,12 @@ export function createMapChart(container, { onTurbineDrag }) {
     ).addTo(staticLayer);
 
     const boundaryLines = [
-      [kmToLatLng(yMin, -leftHalfWidth), kmToLatLng(0, -leftHalfWidth)],
-      [kmToLatLng(yMin, rightHalfWidth), kmToLatLng(0, rightHalfWidth)],
-      [kmToLatLng(0, -leftHalfWidth), kmToLatLng(yMax, -leftHalfWidth)],
-      [kmToLatLng(0, innerBoundAtSplit), kmToLatLng(yMax, leftHalfWidth)],
-      [kmToLatLng(0, -innerBoundAtSplit), kmToLatLng(yMax, xNorthEnd - northVertHalf)],
-      [kmToLatLng(0, rightHalfWidth), kmToLatLng(yMax, xNorthEnd + northVertHalf)],
+      [kmToLatLng(yMin, -laneHalfWidth), kmToLatLng(0, -laneHalfWidth)],
+      [kmToLatLng(yMin, laneHalfWidth), kmToLatLng(0, laneHalfWidth)],
+      [kmToLatLng(0, -laneHalfWidth), kmToLatLng(yMax, -laneHalfWidth)],
+      [kmToLatLng(0, laneHalfWidth), kmToLatLng(yMax, laneHalfWidth)],
+      [kmToLatLng(0, -laneHalfWidth), kmToLatLng(yMax, xNorthEnd - northVertHalf)],
+      [kmToLatLng(0, laneHalfWidth), kmToLatLng(yMax, xNorthEnd + northVertHalf)],
     ];
     for (const pts of boundaryLines) {
       L.polyline(pts, {

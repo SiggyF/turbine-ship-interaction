@@ -13,12 +13,12 @@ export const TURBINE_SAFETY_RADIUS_KM = 0.5;
  * Eén baan loopt rechtdoor (muLeft = 0), de andere takt naar het noorden af onder hoek theta (muRight = y * tan(theta)).
  * De turbine staat op de bissectrice tussen beide banen: xTurbine = y * tan(theta / 2).
  * @param {number} y - Positie van de turbine na de splitsing (km)
- * @param {{ angleDeg: number, sigmaLeft: number, sigmaRight: number, splitRatio: number, radius?: number }} params
+ * @param {{ angleDeg: number, sigma: number, splitRatio: number, radius?: number }} params
  * @returns {{ prob: number, xBound: number, xTurbine: number, muLeft: number, muRight: number }}
  */
 export function calculateTriangleProbability(
   y,
-  { angleDeg, sigmaLeft, sigmaRight, splitRatio, radius = TURBINE_SAFETY_RADIUS_KM }
+  { angleDeg, sigma, splitRatio, radius = TURBINE_SAFETY_RADIUS_KM }
 ) {
   const thetaRad = angleDeg * (Math.PI / 180);
   const halfAngleRad = thetaRad / 2;
@@ -28,11 +28,11 @@ export function calculateTriangleProbability(
   const xBound = radius;
 
   const probLeft =
-    normalCDF(xTurbine + xBound, muLeft, sigmaLeft) -
-    normalCDF(xTurbine - xBound, muLeft, sigmaLeft);
+    normalCDF(xTurbine + xBound, muLeft, sigma) -
+    normalCDF(xTurbine - xBound, muLeft, sigma);
   const probRight =
-    normalCDF(xTurbine + xBound, muRight, sigmaRight) -
-    normalCDF(xTurbine - xBound, muRight, sigmaRight);
+    normalCDF(xTurbine + xBound, muRight, sigma) -
+    normalCDF(xTurbine - xBound, muRight, sigma);
   const totalProb = splitRatio * probLeft + (1 - splitRatio) * probRight;
 
   return {
@@ -46,22 +46,19 @@ export function calculateTriangleProbability(
 
 /**
  * Bereken de referentie-trefkans voor een turbine langs de rechtdoorlopende vaarweg (y < 0),
- * geplaatst net buiten de vaargeulrand (1.5 * sigmaRight + R).
- * @param {{ sigmaLeft: number, sigmaRight: number, splitRatio: number, radius?: number }} params
+ * geplaatst net buiten de vaargeulrand (1.5 * sigma + R).
+ * @param {{ sigma: number, radius?: number }} params
  * @returns {{ prob: number, xRef: number, xBound: number }}
  */
 export function calculateReferenceProbability({
-  sigmaLeft,
-  sigmaRight,
-  splitRatio,
+  sigma,
   radius = TURBINE_SAFETY_RADIUS_KM,
 }) {
-  const xRef = 1.5 * sigmaRight + radius;
-  const probLeft = normalCDF(xRef + radius, 0, sigmaLeft) - normalCDF(xRef - radius, 0, sigmaLeft);
-  const probRight = normalCDF(xRef + radius, 0, sigmaRight) - normalCDF(xRef - radius, 0, sigmaRight);
+  const xRef = 1.5 * sigma + radius;
+  const prob = normalCDF(xRef + radius, 0, sigma) - normalCDF(xRef - radius, 0, sigma);
 
   return {
-    prob: splitRatio * probLeft + (1 - splitRatio) * probRight,
+    prob,
     xRef,
     xBound: radius,
   };

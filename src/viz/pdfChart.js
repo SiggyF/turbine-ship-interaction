@@ -45,8 +45,8 @@ export function createPdfChart(container) {
 
     const xValues = d3.range(-6, 16.05, 0.1);
     const data = xValues.map((x) => {
-      const pdfL = state.splitRatio * normalPDF(x, res.muLeft, state.sigmaLeft);
-      const pdfR = (1 - state.splitRatio) * normalPDF(x, res.muRight, state.sigmaRight);
+      const pdfL = state.splitRatio * normalPDF(x, res.muLeft, state.sigma);
+      const pdfR = (1 - state.splitRatio) * normalPDF(x, res.muRight, state.sigma);
       return {
         x,
         left: pdfL,
