@@ -13,7 +13,7 @@ test('normalCDF and normalPDF match standard normal properties', () => {
 });
 
 test('calculateTriangleProbability decreases monotonically with y', () => {
-  const params = { angleDeg: 30, sigma: 0.8, splitRatio: 0.5 };
+  const params = { angleDeg: 30, sigmaLeft: 0.8, sigmaRight: 0.8, splitRatio: 0.5 };
   const p0 = calculateTriangleProbability(0, params).prob;
   const p2 = calculateTriangleProbability(2, params).prob;
   const p8 = calculateTriangleProbability(8, params).prob;
@@ -21,4 +21,22 @@ test('calculateTriangleProbability decreases monotonically with y', () => {
   assert.ok(p0 > p2);
   assert.ok(p2 > p8);
   assert.ok(p0 > 0 && p0 < 1);
+});
+
+test('calculateTriangleProbability supports asymmetric left and right widths', () => {
+  const narrow = calculateTriangleProbability(2, {
+    angleDeg: 30,
+    sigmaLeft: 0.4,
+    sigmaRight: 0.4,
+    splitRatio: 0.5,
+  }).prob;
+  const asymmetric = calculateTriangleProbability(2, {
+    angleDeg: 30,
+    sigmaLeft: 0.4,
+    sigmaRight: 1.2,
+    splitRatio: 0.5,
+  }).prob;
+
+  assert.notEqual(narrow, asymmetric);
+  assert.ok(asymmetric > 0 && asymmetric < 1);
 });

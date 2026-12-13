@@ -106,14 +106,15 @@ export function createMapChart(container, { onTurbineDrag }) {
     const halfAngleRad = (state.angleDeg / 2) * (Math.PI / 180);
     const yMax = 11;
     const yMin = -3;
-    const laneHalfWidth = 1.5 * state.sigma;
+    const leftHalfWidth = 1.5 * state.sigmaLeft;
+    const rightHalfWidth = 1.5 * state.sigmaRight;
 
     // 1. Inkomende vaarweg vanuit rechts (y = -3 tot 0)
     const incomingCoords = [
-      [scales.x(yMin), scales.y(-laneHalfWidth)],
-      [scales.x(yMin), scales.y(laneHalfWidth)],
-      [scales.x(0), scales.y(laneHalfWidth)],
-      [scales.x(0), scales.y(-laneHalfWidth)],
+      [scales.x(yMin), scales.y(-leftHalfWidth)],
+      [scales.x(yMin), scales.y(rightHalfWidth)],
+      [scales.x(0), scales.y(rightHalfWidth)],
+      [scales.x(0), scales.y(-leftHalfWidth)],
     ];
     lanesLayer
       .append('polygon')
@@ -136,10 +137,10 @@ export function createMapChart(container, { onTurbineDrag }) {
     const xRightEnd = yMax * Math.tan(halfAngleRad);
 
     const leftLaneCoords = [
-      [scales.x(0), scales.y(-laneHalfWidth)],
-      [scales.x(0), scales.y(laneHalfWidth * 0.5)],
-      [scales.x(yMax), scales.y(xLeftEnd + laneHalfWidth)],
-      [scales.x(yMax), scales.y(xLeftEnd - laneHalfWidth)],
+      [scales.x(0), scales.y(-leftHalfWidth)],
+      [scales.x(0), scales.y(leftHalfWidth * 0.5)],
+      [scales.x(yMax), scales.y(xLeftEnd + leftHalfWidth)],
+      [scales.x(yMax), scales.y(xLeftEnd - leftHalfWidth)],
     ];
     lanesLayer
       .append('polygon')
@@ -148,10 +149,10 @@ export function createMapChart(container, { onTurbineDrag }) {
       .attr('stroke', 'rgba(2, 132, 199, 0.35)');
 
     const rightLaneCoords = [
-      [scales.x(0), scales.y(-laneHalfWidth * 0.5)],
-      [scales.x(0), scales.y(laneHalfWidth)],
-      [scales.x(yMax), scales.y(xRightEnd + laneHalfWidth)],
-      [scales.x(yMax), scales.y(xRightEnd - laneHalfWidth)],
+      [scales.x(0), scales.y(-rightHalfWidth * 0.5)],
+      [scales.x(0), scales.y(rightHalfWidth)],
+      [scales.x(yMax), scales.y(xRightEnd + rightHalfWidth)],
+      [scales.x(yMax), scales.y(xRightEnd - rightHalfWidth)],
     ];
     lanesLayer
       .append('polygon')
@@ -172,12 +173,14 @@ export function createMapChart(container, { onTurbineDrag }) {
     }
 
     // 3. De Gevaren-driehoek tussen de twee vaarwegen (ter visuele referentie)
-    const yApex = (1.0 * state.sigma) / Math.tan(halfAngleRad);
-    const triRightMax = Math.max(res.xBound, yMax * Math.tan(halfAngleRad) - 1.0 * state.sigma);
+    const meanSigma = 0.5 * (state.sigmaLeft + state.sigmaRight);
+    const yApex = meanSigma / Math.tan(halfAngleRad);
+    const triLeftMax = Math.max(res.xBound, yMax * Math.tan(halfAngleRad) - 1.0 * state.sigmaLeft);
+    const triRightMax = Math.max(res.xBound, yMax * Math.tan(halfAngleRad) - 1.0 * state.sigmaRight);
 
     const triangleCoords = [
       [scales.x(Math.max(0, yApex * 0.5)), scales.y(0)],
-      [scales.x(yMax), scales.y(-triRightMax)],
+      [scales.x(yMax), scales.y(-triLeftMax)],
       [scales.x(yMax), scales.y(triRightMax)],
     ];
 

@@ -8,7 +8,8 @@ import { createShipSimulation } from './sim/shipSimulation.js';
 const state = {
   turbineY: 2.0,
   angleDeg: 30,
-  sigma: 0.8,
+  sigmaLeft: 0.8,
+  sigmaRight: 0.8,
   splitRatio: 0.5,
 };
 
@@ -17,11 +18,13 @@ const elements = {
   yPosText: document.getElementById('yPosText'),
   valTurbine: document.getElementById('valTurbine'),
   valAngle: document.getElementById('valAngle'),
-  valSigma: document.getElementById('valSigma'),
+  valSigmaLeft: document.getElementById('valSigmaLeft'),
+  valSigmaRight: document.getElementById('valSigmaRight'),
   valSplit: document.getElementById('valSplit'),
   sliderTurbine: document.getElementById('sliderTurbine'),
   sliderAngle: document.getElementById('sliderAngle'),
-  sliderSigma: document.getElementById('sliderSigma'),
+  sliderSigmaLeft: document.getElementById('sliderSigmaLeft'),
+  sliderSigmaRight: document.getElementById('sliderSigmaRight'),
   sliderSplit: document.getElementById('sliderSplit'),
   btnSimulate: document.getElementById('btnSimulate'),
   mapContainer: document.getElementById('mapContainer'),
@@ -54,7 +57,8 @@ function updateAll() {
   elements.yPosText.textContent = `y = ${state.turbineY.toFixed(1)} km`;
   elements.valTurbine.textContent = `${state.turbineY.toFixed(1)} km`;
   elements.valAngle.textContent = `${state.angleDeg}°`;
-  elements.valSigma.textContent = `${state.sigma.toFixed(2)} km`;
+  elements.valSigmaLeft.textContent = `${state.sigmaLeft.toFixed(2)} km`;
+  elements.valSigmaRight.textContent = `${state.sigmaRight.toFixed(2)} km`;
   elements.valSplit.textContent = `${Math.round(state.splitRatio * 100)}% / ${Math.round(
     (1 - state.splitRatio) * 100
   )}%`;
@@ -67,7 +71,8 @@ function updateAll() {
 const sliderBindings = [
   [elements.sliderTurbine, 'turbineY'],
   [elements.sliderAngle, 'angleDeg'],
-  [elements.sliderSigma, 'sigma'],
+  [elements.sliderSigmaLeft, 'sigmaLeft'],
+  [elements.sliderSigmaRight, 'sigmaRight'],
   [elements.sliderSplit, 'splitRatio'],
 ];
 

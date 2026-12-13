@@ -11,20 +11,20 @@ export const TURBINE_SAFETY_RADIUS_KM = 0.5;
 /**
  * Bereken de kans dat een schip binnen de veiligheidsstraal van de turbine vaart op afstand y.
  * @param {number} y - Positie van de turbine na de splitsing (km)
- * @param {{ angleDeg: number, sigma: number, splitRatio: number, radius?: number }} params
+ * @param {{ angleDeg: number, sigmaLeft: number, sigmaRight: number, splitRatio: number, radius?: number }} params
  * @returns {{ prob: number, xBound: number, muLeft: number, muRight: number }}
  */
 export function calculateTriangleProbability(
   y,
-  { angleDeg, sigma, splitRatio, radius = TURBINE_SAFETY_RADIUS_KM }
+  { angleDeg, sigmaLeft, sigmaRight, splitRatio, radius = TURBINE_SAFETY_RADIUS_KM }
 ) {
   const halfAngleRad = (angleDeg / 2) * (Math.PI / 180);
   const muLeft = -y * Math.tan(halfAngleRad);
   const muRight = y * Math.tan(halfAngleRad);
   const xBound = radius;
 
-  const probLeft = normalCDF(xBound, muLeft, sigma) - normalCDF(-xBound, muLeft, sigma);
-  const probRight = normalCDF(xBound, muRight, sigma) - normalCDF(-xBound, muRight, sigma);
+  const probLeft = normalCDF(xBound, muLeft, sigmaLeft) - normalCDF(-xBound, muLeft, sigmaLeft);
+  const probRight = normalCDF(xBound, muRight, sigmaRight) - normalCDF(-xBound, muRight, sigmaRight);
   const totalProb = splitRatio * probLeft + (1 - splitRatio) * probRight;
 
   return {
