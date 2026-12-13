@@ -42,6 +42,15 @@ export function createMapChart(container, { onTurbineDrag }) {
       .attr('transform', `translate(${margin.left}, 0)`)
       .call(yAxis);
 
+    // Subtiele zeekaart-achtergrond & kompasroos
+    svg
+      .insert('rect', ':first-child')
+      .attr('x', margin.left)
+      .attr('y', margin.top)
+      .attr('width', width - margin.left - margin.right)
+      .attr('height', height - margin.top - margin.bottom)
+      .attr('fill', '#f4f8fb');
+
     // TikZ-stijl fijn coördinatenraster
     const gridGroup = svg.append('g').attr('class', 'grid-lines opacity-40');
     for (let y = -2; y <= 10; y += 2) {
@@ -72,6 +81,30 @@ export function createMapChart(container, { onTurbineDrag }) {
     svg.append('g').attr('class', 'ships-layer');
     svg.append('g').attr('class', 'turbine-layer');
 
+    // Noordpijl rechtsboven in de kaart
+    const compass = svg
+      .append('g')
+      .attr('transform', `translate(${width - margin.right - 22}, ${margin.top + 22})`);
+    compass
+      .append('circle')
+      .attr('r', 14)
+      .attr('fill', '#ffffff')
+      .attr('stroke', '#64748b')
+      .attr('stroke-width', 1);
+    compass
+      .append('path')
+      .attr('d', 'M 0,-10 L 4,3 L 0,0 L -4,3 Z')
+      .attr('fill', '#1e293b');
+    compass
+      .append('text')
+      .attr('x', 0)
+      .attr('y', 11)
+      .attr('text-anchor', 'middle')
+      .attr('font-size', '8px')
+      .attr('font-weight', '700')
+      .attr('fill', '#334155')
+      .text('N');
+
     // Splitsingslijn (y = 0)
     svg
       .append('line')
@@ -92,6 +125,18 @@ export function createMapChart(container, { onTurbineDrag }) {
       .attr('font-size', '11px')
       .attr('font-style', 'italic')
       .text('Splitsingslijn (y = 0 km)');
+  }
+
+  function drawDirectionArrow(layer, x1, y1, x2, y2, frac) {
+    const cx = x1 + (x2 - x1) * frac;
+    const cy = y1 + (y2 - y1) * frac;
+    const angle = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+    layer
+      .append('path')
+      .attr('d', 'M -7,-4 L 5,0 L -7,4 L -4,0 Z')
+      .attr('transform', `translate(${cx}, ${cy}) rotate(${angle})`)
+      .attr('fill', '#0369a1')
+      .attr('opacity', 0.75);
   }
 
   function update(state, res) {
@@ -119,8 +164,8 @@ export function createMapChart(container, { onTurbineDrag }) {
     lanesLayer
       .append('polygon')
       .attr('points', incomingCoords.map((d) => d.join(',')).join(' '))
-      .attr('fill', 'rgba(14, 165, 233, 0.12)')
-      .attr('stroke', 'rgba(2, 132, 199, 0.35)');
+      .attr('fill', 'rgba(14, 165, 233, 0.14)')
+      .attr('stroke', 'rgba(2, 132, 199, 0.45)');
 
     lanesLayer
       .append('line')
@@ -131,6 +176,15 @@ export function createMapChart(container, { onTurbineDrag }) {
       .attr('stroke', '#0284c7')
       .attr('stroke-width', 2)
       .attr('stroke-dasharray', '6,4');
+
+    drawDirectionArrow(
+      lanesLayer,
+      scales.x(yMin),
+      scales.y(0),
+      scales.x(0),
+      scales.y(0),
+      0.55
+    );
 
     // 2. Linker en Rechter uitgaande vaarweg naar links (y = 0 tot 11)
     // Deel door cos(halfAngleRad) zodat de loodrechte breedte gelijk blijft aan 2 * halfWidth
@@ -149,7 +203,7 @@ export function createMapChart(container, { onTurbineDrag }) {
       .append('polygon')
       .attr('points', leftLaneCoords.map((d) => d.join(',')).join(' '))
       .attr('fill', 'rgba(14, 165, 233, 0.14)')
-      .attr('stroke', 'rgba(2, 132, 199, 0.35)');
+      .attr('stroke', 'rgba(2, 132, 199, 0.45)');
 
     const rightLaneCoords = [
       [scales.x(0), scales.y(-rightHalfWidth)],
@@ -161,7 +215,7 @@ export function createMapChart(container, { onTurbineDrag }) {
       .append('polygon')
       .attr('points', rightLaneCoords.map((d) => d.join(',')).join(' '))
       .attr('fill', 'rgba(14, 165, 233, 0.14)')
-      .attr('stroke', 'rgba(2, 132, 199, 0.35)');
+      .attr('stroke', 'rgba(2, 132, 199, 0.45)');
 
     for (const xEnd of [xLeftEnd, xRightEnd]) {
       lanesLayer
@@ -173,28 +227,18 @@ export function createMapChart(container, { onTurbineDrag }) {
         .attr('stroke', '#0284c7')
         .attr('stroke-width', 2)
         .attr('stroke-dasharray', '6,4');
+
+      drawDirectionArrow(
+        lanesLayer,
+        scales.x(0),
+        scales.y(0),
+        scales.x(yMax),
+        scales.y(xEnd),
+        0.55
+      );
     }
 
-    // 3. De Gevaren-driehoek tussen de twee vaarwegen (ter visuele referentie)
-    const meanSigma = 0.5 * (state.sigmaLeft + state.sigmaRight);
-    const yApex = meanSigma / Math.tan(halfAngleRad);
-    const triLeftMax = Math.max(res.xBound, yMax * Math.tan(halfAngleRad) - 1.0 * state.sigmaLeft);
-    const triRightMax = Math.max(res.xBound, yMax * Math.tan(halfAngleRad) - 1.0 * state.sigmaRight);
-
-    const triangleCoords = [
-      [scales.x(Math.max(0, yApex * 0.5)), scales.y(0)],
-      [scales.x(yMax), scales.y(-triLeftMax)],
-      [scales.x(yMax), scales.y(triRightMax)],
-    ];
-
-    triangleLayer
-      .append('polygon')
-      .attr('points', triangleCoords.map((d) => d.join(',')).join(' '))
-      .attr('fill', 'rgba(225, 29, 72, 0.06)')
-      .attr('stroke', 'rgba(225, 29, 72, 0.25)')
-      .attr('stroke-dasharray', '4,4');
-
-    // 4. Dwarsdoorsnede-lijn ter hoogte van de turbine
+    // 3. Dwarsdoorsnede-lijn ter hoogte van de turbine (voor Figuur 2)
     const tx = scales.x(state.turbineY);
     triangleLayer
       .append('line')
@@ -202,19 +246,9 @@ export function createMapChart(container, { onTurbineDrag }) {
       .attr('x2', tx)
       .attr('y1', scales.y(-6.8))
       .attr('y2', scales.y(6.8))
-      .attr('stroke', '#d97706')
-      .attr('stroke-width', 1.5)
+      .attr('stroke', '#94a3b8')
+      .attr('stroke-width', 1)
       .attr('stroke-dasharray', '3,3');
-
-    triangleLayer
-      .append('line')
-      .attr('x1', tx)
-      .attr('x2', tx)
-      .attr('y1', scales.y(-res.xBound))
-      .attr('y2', scales.y(res.xBound))
-      .attr('stroke', '#e11d48')
-      .attr('stroke-width', 5)
-      .attr('stroke-linecap', 'round');
 
     // 5. De Windturbine (Horizontaal sleepbaar)
     const safetyRadiusPx = Math.abs(scales.y(res.xBound) - scales.y(0));
