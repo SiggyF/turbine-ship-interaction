@@ -325,12 +325,12 @@ export function createMapChart(container, { onTurbineDrag }) {
       shipsCtx.fillRect(pt.x - 1, pt.y - 1, 2, 2);
     }
 
-    shipsCtx.fillStyle = 'rgba(225, 29, 72, 0.85)';
+    shipsCtx.fillStyle = '#e11d48';
     for (let i = 0; i < visibleShips.length; i++) {
       const ship = visibleShips[i];
       if (!ship.inDanger) continue;
       const pt = map.latLngToContainerPoint(nmToLatLng(ship.y, ship.x));
-      shipsCtx.fillRect(pt.x - 1.25, pt.y - 1.25, 2.5, 2.5);
+      shipsCtx.fillRect(pt.x - 1.5, pt.y - 1.5, 3, 3);
     }
   }
 
