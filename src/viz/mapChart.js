@@ -308,7 +308,7 @@ export function createMapChart(container, { onTurbineDrag }) {
         staticLayer,
         nmToLatLng(res.yTurbine, laneHalfWidth),
         turbineLatLng,
-        `${clearance.toFixed(1)} NM`
+        `${clearance.toFixed(2)} NM`
       );
 
       const s = res.yTurbine * Math.cos(thetaRad) + res.xTurbine * Math.sin(thetaRad);
@@ -318,7 +318,7 @@ export function createMapChart(container, { onTurbineDrag }) {
         staticLayer,
         nmToLatLng(edgeY, edgeX),
         turbineLatLng,
-        `${clearance.toFixed(1)} NM`
+        `${clearance.toFixed(2)} NM`
       );
     }
 
