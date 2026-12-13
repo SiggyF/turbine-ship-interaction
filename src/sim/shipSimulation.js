@@ -55,8 +55,8 @@ export function createShipSimulation({ getState, getMapChart }) {
       .attr('class', 'ship')
       .attr('r', 3.5)
       .merge(circles)
-      .attr('cx', (d) => scales.x(d.x))
-      .attr('cy', (d) => scales.y(d.y))
+      .attr('cx', (d) => scales.x(d.y))
+      .attr('cy', (d) => scales.y(d.x))
       .attr('fill', (d) => (d.inDanger ? '#e11d48' : '#1e293b'))
       .attr('stroke', (d) => (d.inDanger ? '#fecdd3' : '#ffffff'))
       .attr('stroke-width', 1.2);

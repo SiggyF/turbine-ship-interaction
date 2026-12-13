@@ -2,6 +2,7 @@ import * as d3 from 'd3';
 
 /**
  * Initialiseer het bovenaanzicht (Figuur 1) in de opgegeven container.
+ * Schepen varen van rechts (y = -3 km) naar links (y = +11 km).
  * @param {HTMLElement} container
  * @param {{ onTurbineDrag: (newY: number) => void }} callbacks
  */
@@ -21,8 +22,10 @@ export function createMapChart(container, { onTurbineDrag }) {
       .attr('width', width)
       .attr('height', height);
 
-    scales.x = d3.scaleLinear().domain([-7, 7]).range([margin.left, width - margin.right]);
-    scales.y = d3.scaleLinear().domain([-3, 11]).range([height - margin.bottom, margin.top]);
+    // Horizontaal: longitudinale afstand y van +11 km (links) naar -3 km (rechts)
+    // Verticaal: laterale positie x van -7 km (onder) naar +7 km (boven)
+    scales.x = d3.scaleLinear().domain([11, -3]).range([margin.left, width - margin.right]);
+    scales.y = d3.scaleLinear().domain([-7, 7]).range([height - margin.bottom, margin.top]);
 
     const xAxis = d3.axisBottom(scales.x).ticks(7).tickFormat((d) => `${d} km`);
     const yAxis = d3.axisLeft(scales.y).ticks(7).tickFormat((d) => `${d} km`);
@@ -44,10 +47,10 @@ export function createMapChart(container, { onTurbineDrag }) {
     for (let y = -2; y <= 10; y += 2) {
       gridGroup
         .append('line')
-        .attr('x1', margin.left)
-        .attr('x2', width - margin.right)
-        .attr('y1', scales.y(y))
-        .attr('y2', scales.y(y))
+        .attr('x1', scales.x(y))
+        .attr('x2', scales.x(y))
+        .attr('y1', margin.top)
+        .attr('y2', height - margin.bottom)
         .attr('stroke', '#cbd5e1')
         .attr('stroke-width', 0.75)
         .attr('stroke-dasharray', '2,2');
@@ -55,10 +58,10 @@ export function createMapChart(container, { onTurbineDrag }) {
     for (let x = -6; x <= 6; x += 2) {
       gridGroup
         .append('line')
-        .attr('x1', scales.x(x))
-        .attr('x2', scales.x(x))
-        .attr('y1', margin.top)
-        .attr('y2', height - margin.bottom)
+        .attr('x1', margin.left)
+        .attr('x2', width - margin.right)
+        .attr('y1', scales.y(x))
+        .attr('y2', scales.y(x))
         .attr('stroke', '#cbd5e1')
         .attr('stroke-width', 0.75)
         .attr('stroke-dasharray', '2,2');
@@ -72,18 +75,19 @@ export function createMapChart(container, { onTurbineDrag }) {
     // Splitsingslijn (y = 0)
     svg
       .append('line')
-      .attr('x1', margin.left)
-      .attr('x2', width - margin.right)
-      .attr('y1', scales.y(0))
-      .attr('y2', scales.y(0))
+      .attr('x1', scales.x(0))
+      .attr('x2', scales.x(0))
+      .attr('y1', margin.top)
+      .attr('y2', height - margin.bottom)
       .attr('stroke', '#475569')
       .attr('stroke-width', 1)
       .attr('stroke-dasharray', '4,3');
 
     svg
       .append('text')
-      .attr('x', margin.left + 8)
-      .attr('y', scales.y(0) - 6)
+      .attr('x', scales.x(0) - 6)
+      .attr('y', margin.top + 14)
+      .attr('text-anchor', 'end')
       .attr('fill', '#334155')
       .attr('font-size', '11px')
       .attr('font-style', 'italic')
@@ -104,12 +108,12 @@ export function createMapChart(container, { onTurbineDrag }) {
     const yMin = -3;
     const laneHalfWidth = 1.5 * state.sigma;
 
-    // 1. Inkomende vaarweg (y = -3 tot 0)
+    // 1. Inkomende vaarweg vanuit rechts (y = -3 tot 0)
     const incomingCoords = [
-      [scales.x(-laneHalfWidth), scales.y(yMin)],
-      [scales.x(laneHalfWidth), scales.y(yMin)],
-      [scales.x(laneHalfWidth), scales.y(0)],
-      [scales.x(-laneHalfWidth), scales.y(0)],
+      [scales.x(yMin), scales.y(-laneHalfWidth)],
+      [scales.x(yMin), scales.y(laneHalfWidth)],
+      [scales.x(0), scales.y(laneHalfWidth)],
+      [scales.x(0), scales.y(-laneHalfWidth)],
     ];
     lanesLayer
       .append('polygon')
@@ -119,23 +123,23 @@ export function createMapChart(container, { onTurbineDrag }) {
 
     lanesLayer
       .append('line')
-      .attr('x1', scales.x(0))
-      .attr('y1', scales.y(yMin))
+      .attr('x1', scales.x(yMin))
+      .attr('y1', scales.y(0))
       .attr('x2', scales.x(0))
       .attr('y2', scales.y(0))
       .attr('stroke', '#0284c7')
       .attr('stroke-width', 2)
       .attr('stroke-dasharray', '6,4');
 
-    // 2. Linker en Rechter uitgaande vaarweg (y = 0 tot 11)
+    // 2. Linker en Rechter uitgaande vaarweg naar links (y = 0 tot 11)
     const xLeftEnd = -yMax * Math.tan(halfAngleRad);
     const xRightEnd = yMax * Math.tan(halfAngleRad);
 
     const leftLaneCoords = [
-      [scales.x(-laneHalfWidth), scales.y(0)],
-      [scales.x(laneHalfWidth * 0.5), scales.y(0)],
-      [scales.x(xLeftEnd + laneHalfWidth), scales.y(yMax)],
-      [scales.x(xLeftEnd - laneHalfWidth), scales.y(yMax)],
+      [scales.x(0), scales.y(-laneHalfWidth)],
+      [scales.x(0), scales.y(laneHalfWidth * 0.5)],
+      [scales.x(yMax), scales.y(xLeftEnd + laneHalfWidth)],
+      [scales.x(yMax), scales.y(xLeftEnd - laneHalfWidth)],
     ];
     lanesLayer
       .append('polygon')
@@ -144,10 +148,10 @@ export function createMapChart(container, { onTurbineDrag }) {
       .attr('stroke', 'rgba(2, 132, 199, 0.35)');
 
     const rightLaneCoords = [
-      [scales.x(-laneHalfWidth * 0.5), scales.y(0)],
-      [scales.x(laneHalfWidth), scales.y(0)],
-      [scales.x(xRightEnd + laneHalfWidth), scales.y(yMax)],
-      [scales.x(xRightEnd - laneHalfWidth), scales.y(yMax)],
+      [scales.x(0), scales.y(-laneHalfWidth * 0.5)],
+      [scales.x(0), scales.y(laneHalfWidth)],
+      [scales.x(yMax), scales.y(xRightEnd + laneHalfWidth)],
+      [scales.x(yMax), scales.y(xRightEnd - laneHalfWidth)],
     ];
     lanesLayer
       .append('polygon')
@@ -160,8 +164,8 @@ export function createMapChart(container, { onTurbineDrag }) {
         .append('line')
         .attr('x1', scales.x(0))
         .attr('y1', scales.y(0))
-        .attr('x2', scales.x(xEnd))
-        .attr('y2', scales.y(yMax))
+        .attr('x2', scales.x(yMax))
+        .attr('y2', scales.y(xEnd))
         .attr('stroke', '#0284c7')
         .attr('stroke-width', 2)
         .attr('stroke-dasharray', '6,4');
@@ -172,9 +176,9 @@ export function createMapChart(container, { onTurbineDrag }) {
     const triRightMax = Math.max(res.xBound, yMax * Math.tan(halfAngleRad) - 1.0 * state.sigma);
 
     const triangleCoords = [
-      [scales.x(0), scales.y(Math.max(0, yApex * 0.5))],
-      [scales.x(-triRightMax), scales.y(yMax)],
-      [scales.x(triRightMax), scales.y(yMax)],
+      [scales.x(Math.max(0, yApex * 0.5)), scales.y(0)],
+      [scales.x(yMax), scales.y(-triRightMax)],
+      [scales.x(yMax), scales.y(triRightMax)],
     ];
 
     triangleLayer
@@ -185,36 +189,37 @@ export function createMapChart(container, { onTurbineDrag }) {
       .attr('stroke-dasharray', '4,4');
 
     // 4. Dwarsdoorsnede-lijn ter hoogte van de turbine
-    const ty = scales.y(state.turbineY);
+    const tx = scales.x(state.turbineY);
     triangleLayer
       .append('line')
-      .attr('x1', scales.x(-6.8))
-      .attr('x2', scales.x(6.8))
-      .attr('y1', ty)
-      .attr('y2', ty)
+      .attr('x1', tx)
+      .attr('x2', tx)
+      .attr('y1', scales.y(-6.8))
+      .attr('y2', scales.y(6.8))
       .attr('stroke', '#d97706')
       .attr('stroke-width', 1.5)
       .attr('stroke-dasharray', '3,3');
 
     triangleLayer
       .append('line')
-      .attr('x1', scales.x(-res.xBound))
-      .attr('x2', scales.x(res.xBound))
-      .attr('y1', ty)
-      .attr('y2', ty)
+      .attr('x1', tx)
+      .attr('x2', tx)
+      .attr('y1', scales.y(-res.xBound))
+      .attr('y2', scales.y(res.xBound))
       .attr('stroke', '#e11d48')
       .attr('stroke-width', 5)
       .attr('stroke-linecap', 'round');
 
-    // 5. De Windturbine (Sleepbaar)
+    // 5. De Windturbine (Horizontaal sleepbaar)
+    const safetyRadiusPx = Math.abs(scales.y(res.xBound) - scales.y(0));
     const turbineGroup = turbineLayer
       .append('g')
-      .attr('transform', `translate(${scales.x(0)}, ${ty})`)
-      .style('cursor', 'ns-resize');
+      .attr('transform', `translate(${tx}, ${scales.y(0)})`)
+      .style('cursor', 'ew-resize');
 
     turbineGroup
       .append('circle')
-      .attr('r', Math.abs(scales.x(res.xBound) - scales.x(0)))
+      .attr('r', safetyRadiusPx)
       .attr('fill', 'rgba(225, 29, 72, 0.15)')
       .attr('stroke', '#e11d48')
       .attr('stroke-width', 1.5);
@@ -236,15 +241,16 @@ export function createMapChart(container, { onTurbineDrag }) {
 
     turbineGroup
       .append('text')
-      .attr('x', 18)
-      .attr('y', 4)
+      .attr('x', 0)
+      .attr('y', -Math.max(18, safetyRadiusPx + 6))
+      .attr('text-anchor', 'middle')
       .attr('fill', '#b45309')
       .attr('font-size', '12px')
       .attr('font-weight', '600')
       .text(`Turbine (y = ${state.turbineY.toFixed(1)} km)`);
 
     const drag = d3.drag().on('drag', (event) => {
-      const rawY = scales.y.invert(event.y);
+      const rawY = scales.x.invert(event.x);
       const clampedY = Math.max(0, Math.min(10, rawY));
       onTurbineDrag(Math.round(clampedY * 10) / 10);
     });
