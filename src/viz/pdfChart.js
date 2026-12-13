@@ -21,7 +21,7 @@ export function createPdfChart(container) {
       .attr('width', width)
       .attr('height', height);
 
-    scales.x = d3.scaleLinear().domain([-7, 7]).range([margin.left, width - margin.right]);
+    scales.x = d3.scaleLinear().domain([-10, 10]).range([margin.left, width - margin.right]);
     scales.y = d3.scaleLinear().domain([0, 0.8]).range([height - margin.bottom, margin.top]);
 
     svg
@@ -43,7 +43,7 @@ export function createPdfChart(container) {
     const content = svg.select('.pdf-content');
     content.selectAll('*').remove();
 
-    const xValues = d3.range(-7, 7.05, 0.1);
+    const xValues = d3.range(-10, 10.05, 0.1);
     const data = xValues.map((x) => {
       const pdfL = state.splitRatio * normalPDF(x, res.muLeft, state.sigmaLeft);
       const pdfR = (1 - state.splitRatio) * normalPDF(x, res.muRight, state.sigmaRight);
