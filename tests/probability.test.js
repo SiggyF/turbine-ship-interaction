@@ -4,6 +4,7 @@ import {
   normalCDF,
   normalPDF,
   calculateTriangleProbability,
+  calculateReferenceProbability,
 } from '../src/math/probability.js';
 
 test('normalCDF and normalPDF match standard normal properties', () => {
@@ -39,4 +40,14 @@ test('calculateTriangleProbability supports asymmetric left and right widths', (
 
   assert.notEqual(narrow, asymmetric);
   assert.ok(asymmetric > 0 && asymmetric < 1);
+});
+
+test('calculateReferenceProbability computes edge-of-lane probability', () => {
+  const ref = calculateReferenceProbability({
+    sigmaLeft: 0.8,
+    sigmaRight: 0.8,
+    splitRatio: 0.5,
+  });
+  assert.ok(Math.abs(ref.xRef - 1.7) < 1e-12);
+  assert.ok(ref.prob > 0.05 && ref.prob < 0.08);
 });

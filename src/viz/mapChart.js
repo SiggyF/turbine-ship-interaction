@@ -1,4 +1,5 @@
 import L from 'leaflet';
+import { calculateReferenceProbability } from '../math/probability.js';
 
 // Ankerpunt op de Noordzee (ten noorden van Terschelling / Ameland)
 const ANCHOR_LAT = 53.65;
@@ -199,6 +200,39 @@ export function createMapChart(container, { onTurbineDrag }) {
       dashArray: '3,3',
       interactive: false,
     }).addTo(staticLayer);
+
+    // 3b. Referentie-turbine langs de rechtdoorlopende vaarweg (y = -1.5 km)
+    const ref = calculateReferenceProbability(state);
+    const refLatLng = kmToLatLng(-1.5, ref.xRef);
+    L.circle(refLatLng, {
+      radius: ref.xBound * 1000,
+      color: '#475569',
+      weight: 1.2,
+      dashArray: '4,3',
+      fillColor: '#64748b',
+      fillOpacity: 0.12,
+      interactive: false,
+    }).addTo(staticLayer);
+
+    const refIcon = L.divIcon({
+      className: '',
+      html: `
+        <div style="position:relative;width:30px;height:30px;transform:translate(-50%,-50%);pointer-events:none;">
+          <svg width="30" height="30" viewBox="-15 -15 30 30" aria-hidden="true">
+            <circle r="4" fill="#475569" stroke="#ffffff" stroke-width="1"/>
+            <line x1="0" y1="0" x2="10" y2="-6" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+            <line x1="0" y1="0" x2="-10" y2="-6" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+            <line x1="0" y1="0" x2="0" y2="11" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div style="position:absolute;left:50%;top:-17px;transform:translateX(-50%);white-space:nowrap;font-family:'STIX Two Text',Georgia,serif;font-size:11px;font-weight:600;color:#334155;background:rgba(255,255,255,0.88);padding:0 4px;border:1px solid #cbd5e1;">
+            Referentie (${(ref.prob * 100).toFixed(1)}%)
+          </div>
+        </div>
+      `,
+      iconSize: [0, 0],
+      iconAnchor: [0, 0],
+    });
+    L.marker(refLatLng, { icon: refIcon, interactive: false }).addTo(staticLayer);
 
     // 4. Veiligheidszone (R = 500 m in echte meters) + versleepbare windturbine
     const turbineLatLng = kmToLatLng(state.turbineY, 0);

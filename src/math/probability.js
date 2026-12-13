@@ -34,3 +34,26 @@ export function calculateTriangleProbability(
     muRight,
   };
 }
+
+/**
+ * Bereken de referentie-trefkans voor een turbine langs de rechtdoorlopende vaarweg (y < 0),
+ * geplaatst net buiten de vaargeulrand (1.5 * sigmaRight + R).
+ * @param {{ sigmaLeft: number, sigmaRight: number, splitRatio: number, radius?: number }} params
+ * @returns {{ prob: number, xRef: number, xBound: number }}
+ */
+export function calculateReferenceProbability({
+  sigmaLeft,
+  sigmaRight,
+  splitRatio,
+  radius = TURBINE_SAFETY_RADIUS_KM,
+}) {
+  const xRef = 1.5 * sigmaRight + radius;
+  const probLeft = normalCDF(xRef + radius, 0, sigmaLeft) - normalCDF(xRef - radius, 0, sigmaLeft);
+  const probRight = normalCDF(xRef + radius, 0, sigmaRight) - normalCDF(xRef - radius, 0, sigmaRight);
+
+  return {
+    prob: splitRatio * probLeft + (1 - splitRatio) * probRight,
+    xRef,
+    xBound: radius,
+  };
+}
