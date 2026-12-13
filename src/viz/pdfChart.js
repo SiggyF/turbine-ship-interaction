@@ -43,9 +43,10 @@ export function createPdfChart(container) {
     const content = svg.select('.pdf-content');
     content.selectAll('*').remove();
 
+    const perpDist = state.turbineY * Math.sin((state.angleDeg * Math.PI) / 360);
     const marginSigma = 3.2 * state.sigma;
-    const xMin = Math.min(-3, res.muLeft - marginSigma);
-    const xMax = Math.max(6, res.muRight + marginSigma);
+    const xMin = Math.min(-3, -perpDist - marginSigma);
+    const xMax = Math.max(3, perpDist + marginSigma);
     scales.x.domain([xMin, xMax]);
     svg
       .select('.x-axis')
@@ -54,8 +55,8 @@ export function createPdfChart(container) {
     const step = (xMax - xMin) / 240;
     const xValues = d3.range(xMin, xMax + step * 0.5, step);
     const data = xValues.map((x) => {
-      const pdfL = state.splitRatio * normalPDF(x, res.muLeft, state.sigma);
-      const pdfR = (1 - state.splitRatio) * normalPDF(x, res.muRight, state.sigma);
+      const pdfL = state.splitRatio * normalPDF(x, -perpDist, state.sigma);
+      const pdfR = (1 - state.splitRatio) * normalPDF(x, perpDist, state.sigma);
       return {
         x,
         left: pdfL,
@@ -84,10 +85,8 @@ export function createPdfChart(container) {
       .attr('stroke-width', 2)
       .attr('d', areaTotal);
 
-    // 2. Gevarenzone oppervlakte tussen [xTurbine - xBound, xTurbine + xBound]
-    const dangerData = data.filter(
-      (d) => d.x >= res.xTurbine - res.xBound && d.x <= res.xTurbine + res.xBound
-    );
+    // 2. Gevarenzone oppervlakte tussen [-xBound, +xBound] rond de turbine (x = 0)
+    const dangerData = data.filter((d) => d.x >= -res.xBound && d.x <= res.xBound);
     if (dangerData.length > 1) {
       content
         .append('path')
@@ -120,11 +119,11 @@ export function createPdfChart(container) {
         .attr('d', lineGen);
     }
 
-    // 4. Turbine positie lijn op x = xTurbine
+    // 4. Turbine positie lijn op x = 0 (loodrecht midden tussen beide assen)
     content
       .append('line')
-      .attr('x1', scales.x(res.xTurbine))
-      .attr('x2', scales.x(res.xTurbine))
+      .attr('x1', scales.x(0))
+      .attr('x2', scales.x(0))
       .attr('y1', scales.y(0))
       .attr('y2', scales.y(maxY))
       .attr('stroke', '#16a34a')
