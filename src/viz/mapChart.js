@@ -57,11 +57,10 @@ export function createMapChart(container, { onTurbineDrag }) {
     attributionControl: true,
   });
 
-  // Rustige basiskaart + OpenSeaMap zeekaart-tonnen
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO',
-    subdomains: 'abcd',
-    maxZoom: 18,
+  // Rustige basiskaart (PDOK BRT-Achtergrondkaart Grijs, geen API key) + OpenSeaMap zeekaart-tonnen
+  L.tileLayer('https://service.pdok.nl/brt/achtergrondkaart/wmts/v2_0/grijs/EPSG:3857/{z}/{x}/{y}.png', {
+    attribution: '&copy; Kadaster / PDOK BRT',
+    maxZoom: 19,
   }).addTo(map);
 
   L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {
