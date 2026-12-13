@@ -1,3 +1,4 @@
+import 'leaflet/dist/leaflet.css';
 import './styles/main.css';
 import { calculateTriangleProbability } from './math/probability.js';
 import { createMapChart } from './viz/mapChart.js';
