@@ -65,7 +65,7 @@
                     <button id="btnApplyEqualRisk" type="button" class="px-2 py-0.5 border border-slate-400 bg-slate-50 hover:bg-slate-100 text-slate-800 cursor-pointer shrink-0">Zet op d*</button>
                 </div>
                 <p class="text-sm text-slate-700 mt-3 leading-relaxed">
-                    Cumulatieve kans (integraal over de staarten van beide normale verdelingen) dat een schip binnen de veiligheidsstraal (<span class="italic">R</span> = 0.27 NM / 500 m) van de turbine passeert op hemelsbrede afstand <span id="yPosText" class="text-slate-950 font-semibold font-mono">d = 1.5 NM</span>.
+                    Cumulatieve kans (integraal over de staarten van beide normale verdelingen) dat een schip binnen de veiligheidsstraal (<span class="italic">R</span> = 0.27 NM / 500 m) van de turbine passeert op hemelsbrede afstand <span id="yPosText" class="text-slate-950 font-semibold font-mono">d = 1.50 NM</span>.
                 </p>
             </div>
 
@@ -80,9 +80,9 @@
                 <div>
                     <div class="flex justify-between text-sm mb-1">
                         <label for="sliderTurbine" class="font-medium text-slate-800">Afstand tot splitsing (<span class="italic">d</span>)</label>
-                        <span id="valTurbine" class="font-mono text-slate-950 font-semibold">1.5 NM</span>
+                        <span id="valTurbine" class="font-mono text-slate-950 font-semibold">1.50 NM</span>
                     </div>
-                    <input type="range" id="sliderTurbine" min="0" max="20" step="0.1" value="1.5" class="w-full">
+                    <input type="range" id="sliderTurbine" min="0" max="20" step="0.01" value="1.50" class="w-full">
                     <div class="flex justify-between text-[11px] text-slate-500 mt-1 italic">
                         <span>0 NM (Splitsingspunt)</span>
                         <span id="maxTurbineLabel">20 NM (Na splitsing)</span>

@@ -78,8 +78,8 @@ function updateAll() {
     elements.turbineClearanceRow.classList.add('hidden');
   }
 
-  elements.yPosText.textContent = `d = ${state.turbineY.toFixed(1)} NM`;
-  elements.valTurbine.textContent = `${state.turbineY.toFixed(1)} NM`;
+  elements.yPosText.textContent = `d = ${state.turbineY.toFixed(2)} NM`;
+  elements.valTurbine.textContent = `${state.turbineY.toFixed(2)} NM`;
   const sliderMax = Math.max(20, Math.ceil(state.turbineY));
   elements.sliderTurbine.max = String(sliderMax);
   elements.maxTurbineLabel.textContent = `${sliderMax} NM (Na splitsing)`;
@@ -123,7 +123,7 @@ elements.shipCountSelect.addEventListener('change', () => {
 elements.btnApplyEqualRisk.addEventListener('click', () => {
   const targetD = parseFloat(elements.btnApplyEqualRisk.dataset.distance);
   if (!Number.isFinite(targetD)) return;
-  const roundedD = Math.round(targetD * 10) / 10;
+  const roundedD = Math.round(targetD * 100) / 100;
   const sliderMax = Math.max(20, Math.ceil(roundedD));
   elements.sliderTurbine.max = String(sliderMax);
   state.turbineY = roundedD;

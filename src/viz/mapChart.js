@@ -47,7 +47,7 @@ function createTurbineIcon(turbineY) {
         <line x1="0" y1="0" x2="0" y2="14" stroke="#15803d" stroke-width="2.5" stroke-linecap="round"/>
       </svg>
       <div class="turbine-label" style="position:absolute;left:50%;top:-18px;transform:translateX(-50%);white-space:nowrap;font-family:'STIX Two Text',Georgia,serif;font-size:11px;font-weight:600;color:#15803d;background:rgba(255,255,255,0.88);padding:0 4px;border:1px solid #bbf7d0;">
-        Turbine (d = ${turbineY.toFixed(1)} NM)
+        Turbine (d = ${turbineY.toFixed(2)} NM)
       </div>
     </div>
   `;
@@ -300,7 +300,7 @@ export function createMapChart(container, { onTurbineDrag }) {
         staticLayer,
         nmToLatLng(0, 0),
         turbineLatLng,
-        `${state.turbineY.toFixed(1)} NM`
+        `${state.turbineY.toFixed(2)} NM`
       );
     }
 
@@ -350,7 +350,7 @@ export function createMapChart(container, { onTurbineDrag }) {
         const rawD = latLngToBisectorDistanceNm(lat, lng, state.angleDeg);
         const maxDragD = Math.max(20, state.turbineY);
         const clampedD = Math.max(0, Math.min(maxDragD, rawD));
-        const roundedD = Math.round(clampedD * 10) / 10;
+        const roundedD = Math.round(clampedD * 100) / 100;
         const { yTurbine, xTurbine } = calculateTriangleProbability(roundedD, state);
         event.target.setLatLng(nmToLatLng(yTurbine, xTurbine));
         onTurbineDrag(roundedD);
@@ -359,7 +359,7 @@ export function createMapChart(container, { onTurbineDrag }) {
       turbineMarker.setLatLng(turbineLatLng);
       const labelEl = turbineMarker.getElement()?.querySelector('.turbine-label');
       if (labelEl) {
-        labelEl.textContent = `Turbine (d = ${state.turbineY.toFixed(1)} NM)`;
+        labelEl.textContent = `Turbine (d = ${state.turbineY.toFixed(2)} NM)`;
       }
     }
   }
