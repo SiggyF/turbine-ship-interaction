@@ -27,6 +27,7 @@ const elements = {
   turbineClearance: document.getElementById('turbineClearance'),
   equalRiskText: document.getElementById('equalRiskText'),
   btnApplyEqualRisk: document.getElementById('btnApplyEqualRisk'),
+  shipCountSelect: document.getElementById('shipCountSelect'),
   yPosText: document.getElementById('yPosText'),
   valTurbine: document.getElementById('valTurbine'),
   valAngle: document.getElementById('valAngle'),
@@ -103,8 +104,16 @@ for (const [slider, key] of sliderBindings) {
   });
 }
 
+function getSelectedShipCount() {
+  return parseInt(elements.shipCountSelect.value, 10) || 100000;
+}
+
 elements.btnSimulate.addEventListener('click', () => {
-  simulation.spawn();
+  simulation.spawn(getSelectedShipCount());
+});
+
+elements.shipCountSelect.addEventListener('change', () => {
+  simulation.spawn(getSelectedShipCount());
 });
 
 elements.btnApplyEqualRisk.addEventListener('click', () => {
@@ -124,4 +133,4 @@ window.addEventListener('resize', () => {
 });
 
 updateAll();
-setTimeout(() => simulation.spawn(), 400);
+setTimeout(() => simulation.spawn(getSelectedShipCount()), 400);

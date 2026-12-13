@@ -380,14 +380,23 @@ export function createMapChart(container, { onTurbineDrag }) {
     const dxY = px1.y - p0.y;
 
     const { count, s, y, x, inDanger } = batch;
+    const dotStyle =
+      count >= 1000000
+        ? { size: 1.0, alpha: 0.08 }
+        : count >= 100000
+          ? { size: 1.5, alpha: 0.22 }
+          : count >= 10000
+            ? { size: 2.0, alpha: 0.5 }
+            : { size: 2.5, alpha: 0.7 };
+    const halfDot = dotStyle.size * 0.5;
 
-    shipsCtx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+    shipsCtx.fillStyle = `rgba(15, 23, 42, ${dotStyle.alpha})`;
     for (let i = 0; i < count; i++) {
       const si = s[i];
       if (si < -2 || si > 22 || inDanger[i]) continue;
       const px = p0.x + y[i] * dyX + x[i] * dxX;
       const py = p0.y + y[i] * dyY + x[i] * dxY;
-      shipsCtx.fillRect(px - 0.75, py - 0.75, 1.5, 1.5);
+      shipsCtx.fillRect(px - halfDot, py - halfDot, dotStyle.size, dotStyle.size);
     }
 
     shipsCtx.fillStyle = '#e11d48';

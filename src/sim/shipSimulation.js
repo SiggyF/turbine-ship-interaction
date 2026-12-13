@@ -1,22 +1,22 @@
 import * as d3 from 'd3';
 import { calculateTriangleProbability } from '../math/probability.js';
 
-const SHIP_COUNT = 100000;
+const MAX_SHIPS = 1000000;
 
 /**
- * Monte Carlo scheepssimulatie op de Noordzeekaart (100.000 schepen via TypedArrays).
+ * Monte Carlo scheepssimulatie op de Noordzeekaart (1k–1M schepen via TypedArrays).
  * @param {{ getState: () => object, getMapChart: () => object }} deps
  */
 export function createShipSimulation({ getState, getMapChart }) {
-  const s = new Float32Array(SHIP_COUNT);
-  const speed = new Float32Array(SHIP_COUNT);
-  const offset = new Float32Array(SHIP_COUNT);
-  const y = new Float32Array(SHIP_COUNT);
-  const x = new Float32Array(SHIP_COUNT);
-  const goLeft = new Uint8Array(SHIP_COUNT);
-  const inDanger = new Uint8Array(SHIP_COUNT);
+  const s = new Float32Array(MAX_SHIPS);
+  const speed = new Float32Array(MAX_SHIPS);
+  const offset = new Float32Array(MAX_SHIPS);
+  const y = new Float32Array(MAX_SHIPS);
+  const x = new Float32Array(MAX_SHIPS);
+  const goLeft = new Uint8Array(MAX_SHIPS);
+  const inDanger = new Uint8Array(MAX_SHIPS);
 
-  let hasActiveBatch = false;
+  let activeCount = 100000;
   let animationFrameId = null;
 
   function stop() {
@@ -40,7 +40,7 @@ export function createShipSimulation({ getState, getMapChart }) {
 
     let activeShips = 0;
 
-    for (let i = 0; i < SHIP_COUNT; i++) {
+    for (let i = 0; i < activeCount; i++) {
       const nextS = s[i] + speed[i];
       s[i] = nextS;
       if (nextS <= 22.5) activeShips++;
@@ -67,20 +67,20 @@ export function createShipSimulation({ getState, getMapChart }) {
     }
 
     if (activeShips > 0) {
-      mapChart.renderShips({ count: SHIP_COUNT, s, y, x, inDanger });
+      mapChart.renderShips({ count: activeCount, s, y, x, inDanger });
       animationFrameId = requestAnimationFrame(animate);
     } else {
-      hasActiveBatch = false;
       mapChart.renderShips(null);
       animationFrameId = null;
     }
   }
 
-  function spawn() {
+  function spawn(count = 100000) {
     const state = getState();
     const randomNormal = d3.randomNormal(0, state.sigma);
+    activeCount = Math.max(1, Math.min(MAX_SHIPS, count));
 
-    for (let i = 0; i < SHIP_COUNT; i++) {
+    for (let i = 0; i < activeCount; i++) {
       s[i] = -2 - Math.random() * 26;
       speed[i] = 0.075 + Math.random() * 0.035;
       goLeft[i] = Math.random() < state.splitRatio ? 1 : 0;
@@ -88,17 +88,12 @@ export function createShipSimulation({ getState, getMapChart }) {
       inDanger[i] = 0;
     }
 
-    hasActiveBatch = true;
     stop();
     animate();
   }
 
   return {
     spawn,
-    stop: () => {
-      hasActiveBatch = false;
-      stop();
-    },
-    isActive: () => hasActiveBatch,
+    stop,
   };
 }

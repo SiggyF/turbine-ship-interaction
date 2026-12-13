@@ -20,7 +20,14 @@
                 </h1>
                 <p class="text-sm italic text-slate-600 mt-0.5">Stochastische trefkansanalyse bij een maritieme vaarwegsplitsing</p>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
+                <label for="shipCountSelect" class="sr-only">Aantal gesimuleerde schepen</label>
+                <select id="shipCountSelect" class="bg-white text-slate-900 font-mono text-sm px-2.5 py-2 rounded-none border border-slate-800 shadow-[3px_3px_0px_rgba(30,41,59,0.16)] cursor-pointer">
+                    <option value="1000">1k schepen</option>
+                    <option value="10000">10k schepen</option>
+                    <option value="100000" selected>100k schepen</option>
+                    <option value="1000000">1M schepen</option>
+                </select>
                 <button id="btnSimulate" type="button" class="bg-slate-900 hover:bg-slate-800 text-white font-medium px-4 py-2 rounded-none border border-slate-950 text-sm transition shadow-[3px_3px_0px_rgba(30,41,59,0.28)] active:translate-x-[1px] active:translate-y-[1px] flex items-center gap-2 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
