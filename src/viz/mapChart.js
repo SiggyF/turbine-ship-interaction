@@ -1,11 +1,11 @@
 import L from 'leaflet';
 import { calculateReferenceProbability } from '../math/probability.js';
 
-// Ankerpunt bij Vlieland Junction (echte TSS-splitsing op de Noordzee)
-// Hoofd-as loopt ~22° zuidelijk van pal west (richting WSW langs het bestaande VSS)
-const ANCHOR_LAT = 53.485;
-const ANCHOR_LON = 4.725;
-const BASE_ANGLE_RAD = (22 * Math.PI) / 180;
+// Ankerpunt op de bestaande westgaande VSS-baan (Terschelling-German Bight)
+// Hoofd-as loopt ~17° zuidelijk van pal west (WSW ~253°, langs de bestaande paarse baan)
+const ANCHOR_LAT = 53.645;
+const ANCHOR_LON = 5.55;
+const BASE_ANGLE_RAD = (17 * Math.PI) / 180;
 const KM_PER_DEG_LAT = 110.574;
 const KM_PER_DEG_LON = 111.32 * Math.cos((ANCHOR_LAT * Math.PI) / 180);
 
@@ -57,7 +57,7 @@ function createTurbineIcon(turbineY) {
  */
 export function createMapChart(container, { onTurbineDrag }) {
   const map = L.map(container, {
-    center: [53.46, 4.68],
+    center: [53.60, 5.35],
     zoom: 10,
     zoomControl: true,
     attributionControl: true,
