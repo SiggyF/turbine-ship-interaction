@@ -84,3 +84,18 @@ export function formatProbability(prob) {
   }
   return `${pct.toExponential(2)}%`;
 }
+
+/**
+ * Formatteer de verhouding van de kans ten opzichte van de referentieturbine.
+ * @param {number} prob
+ * @param {number} refProb
+ * @returns {string}
+ */
+export function formatRelativeToReference(prob, refProb) {
+  if (refProb <= 0) return '—';
+  const ratio = prob / refProb;
+  if (ratio >= 1000 || (ratio > 0 && ratio < 0.01)) {
+    return `${ratio.toExponential(2)}×`;
+  }
+  return `${ratio.toFixed(2)}×`;
+}

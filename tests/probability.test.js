@@ -6,6 +6,7 @@ import {
   calculateTriangleProbability,
   calculateReferenceProbability,
   formatProbability,
+  formatRelativeToReference,
 } from '../src/math/probability.js';
 
 test('normalCDF and normalPDF match standard normal properties', () => {
@@ -37,4 +38,10 @@ test('formatProbability formats percentages with decimals and exponential for ti
   assert.equal(formatProbability(0.411), '41.10%');
   assert.equal(formatProbability(0.0025), '0.25%');
   assert.equal(formatProbability(1e-6), '1.00e-4%');
+});
+
+test('formatRelativeToReference formats ratio against reference turbine', () => {
+  assert.equal(formatRelativeToReference(0.05, 0.01), '5.00×');
+  assert.equal(formatRelativeToReference(0.4, 1e-6), '4.00e+5×');
+  assert.equal(formatRelativeToReference(0.1, 0), '—');
 });

@@ -1,6 +1,11 @@
 import 'leaflet/dist/leaflet.css';
 import './styles/main.css';
-import { calculateTriangleProbability, formatProbability } from './math/probability.js';
+import {
+  calculateReferenceProbability,
+  calculateTriangleProbability,
+  formatProbability,
+  formatRelativeToReference,
+} from './math/probability.js';
 import { createMapChart } from './viz/mapChart.js';
 import { createPdfChart } from './viz/pdfChart.js';
 import { createCurveChart } from './viz/curveChart.js';
@@ -15,6 +20,7 @@ const state = {
 
 const elements = {
   probValue: document.getElementById('probValue'),
+  probRelative: document.getElementById('probRelative'),
   yPosText: document.getElementById('yPosText'),
   valTurbine: document.getElementById('valTurbine'),
   valAngle: document.getElementById('valAngle'),
@@ -48,8 +54,10 @@ const simulation = createShipSimulation({
 
 function updateAll() {
   const res = calculateTriangleProbability(state.turbineY, state);
+  const ref = calculateReferenceProbability(state);
 
   elements.probValue.textContent = formatProbability(res.prob);
+  elements.probRelative.textContent = `${formatRelativeToReference(res.prob, ref.prob)} t.o.v. referentie (${formatProbability(ref.prob)})`;
 
   elements.yPosText.textContent = `y = ${state.turbineY.toFixed(1)} NM`;
   elements.valTurbine.textContent = `${state.turbineY.toFixed(1)} NM`;
