@@ -1,10 +1,10 @@
 import L from 'leaflet';
 import { calculateReferenceProbability } from '../math/probability.js';
 
-// Ankerpunt op de bestaande westgaande VSS-baan (Terschelling-German Bight)
-// Hoofd-as loopt ~17° zuidelijk van pal west (WSW ~253°, langs de bestaande paarse baan)
-const ANCHOR_LAT = 53.645;
-const ANCHOR_LON = 5.55;
+// Ankerpunt midden in de noordelijke (westgaande) baan van Terschelling-German Bight
+// Hoofd-as loopt ~17° zuidelijk van pal west (WSW ~253°, langs de bestaande baan)
+const ANCHOR_LAT = 53.671;
+const ANCHOR_LON = 5.537;
 const BASE_ANGLE_RAD = (17 * Math.PI) / 180;
 const KM_PER_DEG_LAT = 110.574;
 const KM_PER_DEG_LON = 111.32 * Math.cos((ANCHOR_LAT * Math.PI) / 180);
@@ -57,7 +57,7 @@ function createTurbineIcon(turbineY) {
  */
 export function createMapChart(container, { onTurbineDrag }) {
   const map = L.map(container, {
-    center: [53.60, 5.35],
+    center: [53.63, 5.34],
     zoom: 10,
     zoomControl: true,
     attributionControl: true,
