@@ -20,7 +20,7 @@ export function createShipSimulation({ getState, getMapChart }) {
     const state = getState();
     const mapChart = getMapChart();
 
-    const halfAngleRad = (state.angleDeg / 2) * (Math.PI / 180);
+    const thetaRad = state.angleDeg * (Math.PI / 180);
     const resAtTurbine = calculateTriangleProbability(state.turbineY, state);
 
     let activeShips = 0;
@@ -32,13 +32,14 @@ export function createShipSimulation({ getState, getMapChart }) {
       if (ship.y <= 0) {
         ship.x = ship.offset;
       } else {
-        const centerLine = ship.goLeft
-          ? -ship.y * Math.tan(halfAngleRad)
-          : ship.y * Math.tan(halfAngleRad);
+        const centerLine = ship.goLeft ? 0 : ship.y * Math.tan(thetaRad);
         ship.x = centerLine + ship.offset;
       }
 
-      if (Math.abs(ship.y - state.turbineY) < 0.3 && Math.abs(ship.x) <= resAtTurbine.xBound) {
+      if (
+        Math.abs(ship.y - state.turbineY) < 0.3 &&
+        Math.abs(ship.x - resAtTurbine.xTurbine) <= resAtTurbine.xBound
+      ) {
         ship.inDanger = true;
       }
     }

@@ -85,27 +85,27 @@
                 <!-- Slider 3a: Vaarwegbreedte / spreiding Links -->
                 <div>
                     <div class="flex justify-between text-sm mb-1">
-                        <label for="sliderSigmaLeft" class="font-medium text-slate-800">Vaarwegbreedte links (<span class="italic">&sigma;</span><sub>L</sub>)</label>
+                        <label for="sliderSigmaLeft" class="font-medium text-slate-800">Breedte rechtdoor (<span class="italic">&sigma;</span><sub>L</sub>)</label>
                         <span id="valSigmaLeft" class="font-mono text-slate-950 font-semibold">0.80 km</span>
                     </div>
                     <input type="range" id="sliderSigmaLeft" min="0.3" max="3.0" step="0.05" value="0.80" class="w-full">
-                    <p class="text-xs text-slate-500 mt-1 italic">Standaardafwijking van de linker vaarweg t.o.v. de as.</p>
+                    <p class="text-xs text-slate-500 mt-1 italic">Standaardafwijking van de doorgaande vaarweg t.o.v. de as.</p>
                 </div>
 
-                <!-- Slider 3b: Vaarwegbreedte / spreiding Rechts -->
+                <!-- Slider 3b: Vaarwegbreedte / spreiding Noordelijke aftakking -->
                 <div>
                     <div class="flex justify-between text-sm mb-1">
-                        <label for="sliderSigmaRight" class="font-medium text-slate-800">Vaarwegbreedte rechts (<span class="italic">&sigma;</span><sub>R</sub>)</label>
+                        <label for="sliderSigmaRight" class="font-medium text-slate-800">Breedte noord-aftakking (<span class="italic">&sigma;</span><sub>R</sub>)</label>
                         <span id="valSigmaRight" class="font-mono text-slate-950 font-semibold">0.80 km</span>
                     </div>
                     <input type="range" id="sliderSigmaRight" min="0.3" max="3.0" step="0.05" value="0.80" class="w-full">
-                    <p class="text-xs text-slate-500 mt-1 italic">Standaardafwijking van de rechter vaarweg t.o.v. de as.</p>
+                    <p class="text-xs text-slate-500 mt-1 italic">Standaardafwijking van de noordelijke aftakking t.o.v. de as.</p>
                 </div>
 
-                <!-- Slider 4: Verdeling Links/Rechts -->
+                <!-- Slider 4: Verdeling Rechtdoor/Noord -->
                 <div>
                     <div class="flex justify-between text-sm mb-1">
-                        <label for="sliderSplit" class="font-medium text-slate-800">Verkeersverdeling (Links / Rechts)</label>
+                        <label for="sliderSplit" class="font-medium text-slate-800">Verkeersverdeling (Rechtdoor / Noord)</label>
                         <span id="valSplit" class="font-mono text-slate-950 font-semibold">50% / 50%</span>
                     </div>
                     <input type="range" id="sliderSplit" min="0.1" max="0.9" step="0.05" value="0.5" class="w-full">
@@ -116,8 +116,8 @@
             <div class="paper-card p-5 text-sm text-slate-700 space-y-2.5 leading-relaxed">
                 <h4 class="font-bold text-slate-950 border-b border-slate-200 pb-1.5">Wiskundige Formulering</h4>
                 <p>1. Vóór de splitsing (<span class="italic">y</span> &lt; 0) volgt het scheepvaartverkeer een normale verdeling rond de as (<span class="italic">x</span> = 0).</p>
-                <p>2. Vanaf <span class="italic">y</span> = 0 splitst de stroom onder hoeken &plusmn;<span class="italic">&theta;</span>/2 met spreidingen <span class="italic">&sigma;</span><sub>L</sub>, <span class="italic">&sigma;</span><sub>R</sub> en verwachtingswaarden <span class="italic">&mu;</span><sub>L,R</sub>(<span class="italic">y</span>) = &mp;<span class="italic">y</span> &middot; tan(<span class="italic">&theta;</span>/2).</p>
-                <p>3. De trefkans binnen [&minus;<span class="italic">R</span>, +<span class="italic">R</span>] volgt uit het gewogen verschil van de cumulatieve normale verdelingen via de <span class="font-semibold text-slate-950">Error Function erf(&middot;)</span>.</p>
+                <p>2. Vanaf <span class="italic">y</span> = 0 blijft één stroom rechtdoor (<span class="italic">&mu;</span><sub>L</sub> = 0) en buigt de noordelijke stroom af onder hoek <span class="italic">&theta;</span> met <span class="italic">&mu;</span><sub>R</sub>(<span class="italic">y</span>) = <span class="italic">y</span> &middot; tan(<span class="italic">&theta;</span>). De turbine staat op de bissectrice <span class="italic">x</span><sub>T</sub>(<span class="italic">y</span>) = <span class="italic">y</span> &middot; tan(<span class="italic">&theta;</span>/2).</p>
+                <p>3. De trefkans binnen [<span class="italic">x</span><sub>T</sub> &minus; <span class="italic">R</span>, <span class="italic">x</span><sub>T</sub> + <span class="italic">R</span>] volgt uit het gewogen verschil van de cumulatieve normale verdelingen via de <span class="font-semibold text-slate-950">Error Function erf(&middot;)</span>.</p>
             </div>
         </div>
 
@@ -129,7 +129,7 @@
                 <div class="flex flex-wrap justify-between items-baseline mb-3 border-b border-slate-200 pb-2 gap-2">
                     <div>
                         <h3 class="text-base font-bold text-slate-950">Figuur 1: Bovenaanzicht van de vaarwegsplitsing op de Noordzee</h3>
-                        <p class="text-xs italic text-slate-600">Versleep de <span class="text-emerald-700 font-semibold not-italic">windturbine</span> horizontaal langs de symmetrie-as (<span class="italic">x</span> = 0)</p>
+                        <p class="text-xs italic text-slate-600">Versleep de <span class="text-emerald-700 font-semibold not-italic">windturbine</span> tussen de doorgaande vaarweg en de noordelijke aftakking</p>
                     </div>
                     <div class="flex items-center gap-4 text-xs text-slate-700">
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-none bg-sky-600/15 border border-sky-700 inline-block"></span> Vaargeul (&plusmn;1.5<span class="italic">&sigma;</span><sub>L,R</sub>)</span>

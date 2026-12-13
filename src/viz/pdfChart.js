@@ -21,7 +21,7 @@ export function createPdfChart(container) {
       .attr('width', width)
       .attr('height', height);
 
-    scales.x = d3.scaleLinear().domain([-10, 10]).range([margin.left, width - margin.right]);
+    scales.x = d3.scaleLinear().domain([-6, 16]).range([margin.left, width - margin.right]);
     scales.y = d3.scaleLinear().domain([0, 0.8]).range([height - margin.bottom, margin.top]);
 
     svg
@@ -43,7 +43,7 @@ export function createPdfChart(container) {
     const content = svg.select('.pdf-content');
     content.selectAll('*').remove();
 
-    const xValues = d3.range(-10, 10.05, 0.1);
+    const xValues = d3.range(-6, 16.05, 0.1);
     const data = xValues.map((x) => {
       const pdfL = state.splitRatio * normalPDF(x, res.muLeft, state.sigmaLeft);
       const pdfR = (1 - state.splitRatio) * normalPDF(x, res.muRight, state.sigmaRight);
@@ -75,8 +75,10 @@ export function createPdfChart(container) {
       .attr('stroke-width', 2)
       .attr('d', areaTotal);
 
-    // 2. Gevarenzone oppervlakte tussen [-xBound, +xBound]
-    const dangerData = data.filter((d) => d.x >= -res.xBound && d.x <= res.xBound);
+    // 2. Gevarenzone oppervlakte tussen [xTurbine - xBound, xTurbine + xBound]
+    const dangerData = data.filter(
+      (d) => d.x >= res.xTurbine - res.xBound && d.x <= res.xTurbine + res.xBound
+    );
     if (dangerData.length > 1) {
       content
         .append('path')
@@ -109,11 +111,11 @@ export function createPdfChart(container) {
         .attr('d', lineGen);
     }
 
-    // 4. Turbine positie lijn op x = 0
+    // 4. Turbine positie lijn op x = xTurbine
     content
       .append('line')
-      .attr('x1', scales.x(0))
-      .attr('x2', scales.x(0))
+      .attr('x1', scales.x(res.xTurbine))
+      .attr('x2', scales.x(res.xTurbine))
       .attr('y1', scales.y(0))
       .attr('y2', scales.y(maxY))
       .attr('stroke', '#16a34a')

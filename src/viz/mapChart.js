@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import { calculateReferenceProbability } from '../math/probability.js';
+import { calculateReferenceProbability, calculateTriangleProbability } from '../math/probability.js';
 
 // Ankerpunt midden in de noordelijke (westgaande) baan van Terschelling-German Bight
 // Hoofd-as loopt ~17° zuidelijk van pal west (WSW ~253°, langs de bestaande baan)
@@ -110,7 +110,7 @@ export function createMapChart(container, { onTurbineDrag }) {
   function update(state, res) {
     staticLayer.clearLayers();
 
-    const halfAngleRad = (state.angleDeg / 2) * (Math.PI / 180);
+    const thetaRad = state.angleDeg * (Math.PI / 180);
     const yMax = 11;
     const yMin = -3;
     const leftHalfWidth = 1.5 * state.sigmaLeft;
@@ -137,28 +137,28 @@ export function createMapChart(container, { onTurbineDrag }) {
 
     addDirectionArrow(staticLayer, yMin, 0, 0, 0, 0.55);
 
-    // 2. Linker (zuidelijke) en Rechter (noordelijke) uitgaande vaarweg
-    const xLeftEnd = -yMax * Math.tan(halfAngleRad);
-    const xRightEnd = yMax * Math.tan(halfAngleRad);
-    const leftVertHalf = leftHalfWidth / Math.cos(halfAngleRad);
-    const rightVertHalf = rightHalfWidth / Math.cos(halfAngleRad);
+    // 2. Baan 1: rechtdoor in lijn met bestaande baan (x = 0); Baan 2: takt af naar het noorden (+theta)
+    const xNorthEnd = yMax * Math.tan(thetaRad);
+    const northVertHalf = rightHalfWidth / Math.cos(thetaRad);
 
+    // Rechtdoorgaande baan (in lijn met bestaande baan)
     L.polygon(
       [
         kmToLatLng(0, -leftHalfWidth),
         kmToLatLng(0, innerBoundAtSplit),
-        kmToLatLng(yMax, xLeftEnd + leftVertHalf),
-        kmToLatLng(yMax, xLeftEnd - leftVertHalf),
+        kmToLatLng(yMax, leftHalfWidth),
+        kmToLatLng(yMax, -leftHalfWidth),
       ],
       { stroke: false, fillColor: '#0ea5e9', fillOpacity: 0.18, interactive: false }
     ).addTo(staticLayer);
 
+    // Noordelijke aftakking
     L.polygon(
       [
         kmToLatLng(0, -innerBoundAtSplit),
         kmToLatLng(0, rightHalfWidth),
-        kmToLatLng(yMax, xRightEnd + rightVertHalf),
-        kmToLatLng(yMax, xRightEnd - rightVertHalf),
+        kmToLatLng(yMax, xNorthEnd + northVertHalf),
+        kmToLatLng(yMax, xNorthEnd - northVertHalf),
       ],
       { stroke: false, fillColor: '#0ea5e9', fillOpacity: 0.18, interactive: false }
     ).addTo(staticLayer);
@@ -166,10 +166,10 @@ export function createMapChart(container, { onTurbineDrag }) {
     const boundaryLines = [
       [kmToLatLng(yMin, -leftHalfWidth), kmToLatLng(0, -leftHalfWidth)],
       [kmToLatLng(yMin, rightHalfWidth), kmToLatLng(0, rightHalfWidth)],
-      [kmToLatLng(0, -leftHalfWidth), kmToLatLng(yMax, xLeftEnd - leftVertHalf)],
-      [kmToLatLng(0, innerBoundAtSplit), kmToLatLng(yMax, xLeftEnd + leftVertHalf)],
-      [kmToLatLng(0, -innerBoundAtSplit), kmToLatLng(yMax, xRightEnd - rightVertHalf)],
-      [kmToLatLng(0, rightHalfWidth), kmToLatLng(yMax, xRightEnd + rightVertHalf)],
+      [kmToLatLng(0, -leftHalfWidth), kmToLatLng(yMax, -leftHalfWidth)],
+      [kmToLatLng(0, innerBoundAtSplit), kmToLatLng(yMax, leftHalfWidth)],
+      [kmToLatLng(0, -innerBoundAtSplit), kmToLatLng(yMax, xNorthEnd - northVertHalf)],
+      [kmToLatLng(0, rightHalfWidth), kmToLatLng(yMax, xNorthEnd + northVertHalf)],
     ];
     for (const pts of boundaryLines) {
       L.polyline(pts, {
@@ -180,7 +180,7 @@ export function createMapChart(container, { onTurbineDrag }) {
       }).addTo(staticLayer);
     }
 
-    for (const xEnd of [xLeftEnd, xRightEnd]) {
+    for (const xEnd of [0, xNorthEnd]) {
       L.polyline([kmToLatLng(0, 0), kmToLatLng(yMax, xEnd)], {
         color: '#0284c7',
         weight: 2,
@@ -199,7 +199,8 @@ export function createMapChart(container, { onTurbineDrag }) {
       interactive: false,
     }).addTo(staticLayer);
 
-    L.polyline([kmToLatLng(state.turbineY, -6.8), kmToLatLng(state.turbineY, 6.8)], {
+    const crossSectionMaxX = Math.max(6.8, res.muRight + 4);
+    L.polyline([kmToLatLng(state.turbineY, -6.8), kmToLatLng(state.turbineY, crossSectionMaxX)], {
       color: '#94a3b8',
       weight: 1.2,
       dashArray: '3,3',
@@ -239,8 +240,8 @@ export function createMapChart(container, { onTurbineDrag }) {
     });
     L.marker(refLatLng, { icon: refIcon, interactive: false }).addTo(staticLayer);
 
-    // 4. Veiligheidszone (R = 500 m in echte meters) + versleepbare windturbine
-    const turbineLatLng = kmToLatLng(state.turbineY, 0);
+    // 4. Veiligheidszone (R = 500 m in echte meters) + versleepbare windturbine op bissectrice
+    const turbineLatLng = kmToLatLng(state.turbineY, res.xTurbine);
     if (!turbineCircle) {
       turbineCircle = L.circle(turbineLatLng, {
         radius: res.xBound * 1000,
@@ -266,7 +267,8 @@ export function createMapChart(container, { onTurbineDrag }) {
         const rawY = latLngToYKm(lat, lng);
         const clampedY = Math.max(0, Math.min(10, rawY));
         const roundedY = Math.round(clampedY * 10) / 10;
-        event.target.setLatLng(kmToLatLng(roundedY, 0));
+        const { xTurbine } = calculateTriangleProbability(roundedY, state);
+        event.target.setLatLng(kmToLatLng(roundedY, xTurbine));
         onTurbineDrag(roundedY);
       });
     } else {
