@@ -1,7 +1,9 @@
 import * as d3 from 'd3';
-import { calculateTriangleProbability } from '../math/probability.js';
+import { calculateReferenceProbability, calculateTriangleProbability } from '../math/probability.js';
 
 const MAX_SHIPS = 1000000;
+const TURN_HALF_LEN_NM = 1.5;
+const REF_TURBINE_Y_NM = -4.0;
 
 /**
  * Monte Carlo scheepssimulatie op de Noordzeekaart (1k–1M schepen via TypedArrays).
@@ -34,9 +36,11 @@ export function createShipSimulation({ getState, getMapChart }) {
     const cosTheta = Math.cos(thetaRad);
     const sinTheta = Math.sin(thetaRad);
     const resAtTurbine = calculateTriangleProbability(state.turbineY, state);
+    const ref = calculateReferenceProbability(state);
     const maxS = Math.max(22, resAtTurbine.yTurbine + 4);
     const yt = resAtTurbine.yTurbine;
     const xt = resAtTurbine.xTurbine;
+    const refX = ref.xRef;
     const rSq = resAtTurbine.xBound * resAtTurbine.xBound;
 
     let activeShips = 0;
@@ -45,24 +49,37 @@ export function createShipSimulation({ getState, getMapChart }) {
       const nextS = s[i] + speed[i];
       s[i] = nextS;
       if (nextS <= maxS + 0.5) activeShips++;
-      if (nextS < -2 || nextS > maxS) continue;
+      if (nextS < -8 || nextS > maxS) continue;
 
       let posY;
       let posX;
       const off = offset[i];
-      if (nextS <= 0 || goLeft[i]) {
+      if (goLeft[i] || nextS <= -TURN_HALF_LEN_NM) {
         posY = nextS;
         posX = off;
-      } else {
+      } else if (nextS >= TURN_HALF_LEN_NM) {
         posY = nextS * cosTheta - off * sinTheta;
         posX = nextS * sinTheta + off * cosTheta;
+      } else {
+        // Vloeiende kwadratische Bezier-bocht van (-L, 0) via (0, 0) naar (L cos θ, L sin θ)
+        const t = (nextS + TURN_HALF_LEN_NM) / (2 * TURN_HALF_LEN_NM);
+        const omt = 1 - t;
+        const cy = t * t * TURN_HALF_LEN_NM * cosTheta;
+        const cx = t * t * TURN_HALF_LEN_NM * sinTheta;
+        const ty = omt + t * cosTheta;
+        const tx = t * sinTheta;
+        const invLen = 1 / Math.hypot(ty, tx);
+        posY = cy - off * tx * invLen;
+        posX = cx + off * ty * invLen;
       }
       y[i] = posY;
       x[i] = posX;
 
       const dy = posY - yt;
       const dx = posX - xt;
-      if (dy * dy + dx * dx <= rSq) {
+      const dRefY = posY - REF_TURBINE_Y_NM;
+      const dRefX = posX - refX;
+      if (dy * dy + dx * dx <= rSq || dRefY * dRefY + dRefX * dRefX <= rSq) {
         inDanger[i] = 1;
       }
     }
@@ -82,7 +99,7 @@ export function createShipSimulation({ getState, getMapChart }) {
     activeCount = Math.max(1, Math.min(MAX_SHIPS, count));
 
     for (let i = 0; i < activeCount; i++) {
-      s[i] = -2 - Math.random() * 26;
+      s[i] = -8 - Math.random() * 4;
       speed[i] = 0.075 + Math.random() * 0.035;
       goLeft[i] = Math.random() < state.splitRatio ? 1 : 0;
       offset[i] = randomNormal();

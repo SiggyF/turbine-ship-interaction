@@ -61,7 +61,7 @@ function createTurbineIcon(turbineY) {
 
 /**
  * Initialiseer het bovenaanzicht (Figuur 1) op een echte Noordzeekaart met Leaflet.
- * Schepen varen van rechts/oost (y = -2 NM) naar links/west (y = +12 NM).
+ * Schepen varen van rechts/oost (y = -8 NM) naar links/west (y = +22+ NM).
  * @param {HTMLElement} container
  * @param {{ onTurbineDrag: (newY: number) => void }} callbacks
  */
@@ -168,10 +168,10 @@ export function createMapChart(container, { onTurbineDrag }) {
 
     const thetaRad = state.angleDeg * (Math.PI / 180);
     const yMax = Math.max(22, res.yTurbine + 4);
-    const yMin = -2;
+    const yMin = -8;
     const laneHalfWidth = 2.0 * state.sigma;
 
-    // 1. Inkomende vaarweg vanuit oost/rechts (y = -2 tot 0 NM)
+    // 1. Inkomende vaarweg vanuit oost/rechts (y = -8 tot 0 NM)
     L.polygon(
       [
         nmToLatLng(yMin, -laneHalfWidth),
@@ -259,9 +259,9 @@ export function createMapChart(container, { onTurbineDrag }) {
       interactive: false,
     }).addTo(staticLayer);
 
-    // 3b. Referentie-turbine langs de rechtdoorlopende vaarweg (y = -1.0 NM, 2.0 NM buffer buiten vaargeulrand)
+    // 3b. Referentie-turbine langs de rechtdoorlopende vaarweg (y = -4.0 NM, 2.0 NM buffer buiten vaargeulrand)
     const ref = calculateReferenceProbability(state);
-    const refLatLng = nmToLatLng(-1.0, ref.xRef);
+    const refLatLng = nmToLatLng(-4.0, ref.xRef);
     const refProbLabel = formatProbability(ref.prob);
     L.circle(refLatLng, {
       radius: ref.xBound * NM_TO_KM * 1000,
@@ -397,7 +397,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     shipsCtx.fillStyle = `rgba(15, 23, 42, ${dotStyle.alpha})`;
     for (let i = 0; i < count; i++) {
       const si = s[i];
-      if (si < -2 || si > maxS || inDanger[i]) continue;
+      if (si < -8 || si > maxS || inDanger[i]) continue;
       const px = p0.x + y[i] * dyX + x[i] * dxX;
       const py = p0.y + y[i] * dyY + x[i] * dxY;
       shipsCtx.fillRect(px - halfDot, py - halfDot, dotStyle.size, dotStyle.size);
@@ -406,7 +406,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     shipsCtx.fillStyle = '#e11d48';
     for (let i = 0; i < count; i++) {
       const si = s[i];
-      if (si < -2 || si > maxS || !inDanger[i]) continue;
+      if (si < -8 || si > maxS || !inDanger[i]) continue;
       const px = p0.x + y[i] * dyX + x[i] * dxX;
       const py = p0.y + y[i] * dyY + x[i] * dxY;
       shipsCtx.fillRect(px - 3, py - 3, 6, 6);
