@@ -43,7 +43,15 @@ export function createCurveChart(container) {
     const content = svg.select('.curve-content');
     content.selectAll('*').remove();
 
-    const yValues = d3.range(0, 20.1, 0.25);
+    const equalRiskD = solveEqualRiskDistance(state);
+    const maxD = Math.max(20, Math.ceil(Math.max(state.turbineY, equalRiskD) / 5) * 5);
+    scales.x.domain([0, maxD]);
+    svg
+      .select('.x-axis')
+      .call(d3.axisBottom(scales.x).ticks(5).tickFormat((d) => `${d} NM`));
+
+    const step = maxD / 100;
+    const yValues = d3.range(0, maxD + step * 0.5, step);
     const curveData = yValues.map((y) => ({
       y,
       probPct: calculateTriangleProbability(y, state).prob * 100,
@@ -82,27 +90,24 @@ export function createCurveChart(container) {
       .attr('stroke-width', 2.5)
       .attr('d', line);
 
-    const equalRiskD = solveEqualRiskDistance(state);
-    if (equalRiskD <= 20) {
-      const ex = scales.x(equalRiskD);
-      content
-        .append('line')
-        .attr('x1', ex)
-        .attr('x2', ex)
-        .attr('y1', scales.y(0))
-        .attr('y2', scales.y(Math.min(100, maxProb)))
-        .attr('stroke', '#475569')
-        .attr('stroke-width', 1)
-        .attr('stroke-dasharray', '4,3');
+    const ex = scales.x(equalRiskD);
+    content
+      .append('line')
+      .attr('x1', ex)
+      .attr('x2', ex)
+      .attr('y1', scales.y(0))
+      .attr('y2', scales.y(Math.min(100, maxProb)))
+      .attr('stroke', '#475569')
+      .attr('stroke-width', 1)
+      .attr('stroke-dasharray', '4,3');
 
-      content
-        .append('text')
-        .attr('x', ex + 4)
-        .attr('y', scales.y(Math.min(100, maxProb)) + 11)
-        .attr('fill', '#475569')
-        .attr('font-size', '10px')
-        .text(`d*=${equalRiskD.toFixed(1)}`);
-    }
+    content
+      .append('text')
+      .attr('x', Math.min(ex + 4, scales.x(maxD) - 48))
+      .attr('y', scales.y(Math.min(100, maxProb)) + 11)
+      .attr('fill', '#475569')
+      .attr('font-size', '10px')
+      .text(`d*=${equalRiskD.toFixed(1)}`);
 
     const currentProbPct = calculateTriangleProbability(state.turbineY, state).prob * 100;
     const cx = scales.x(state.turbineY);

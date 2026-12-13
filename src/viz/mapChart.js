@@ -109,6 +109,7 @@ export function createMapChart(container, { onTurbineDrag }) {
   let turbineCircle = null;
   let turbineMarker = null;
   let lastShipsBatch = null;
+  let lastTurbineY = 1.5;
 
   function syncCanvasSize() {
     const size = map.getSize();
@@ -162,10 +163,11 @@ export function createMapChart(container, { onTurbineDrag }) {
   }
 
   function update(state, res) {
+    lastTurbineY = res.yTurbine;
     staticLayer.clearLayers();
 
     const thetaRad = state.angleDeg * (Math.PI / 180);
-    const yMax = 22;
+    const yMax = Math.max(22, res.yTurbine + 4);
     const yMin = -2;
     const laneHalfWidth = 2.0 * state.sigma;
 
@@ -346,7 +348,8 @@ export function createMapChart(container, { onTurbineDrag }) {
       turbineMarker.on('drag', (event) => {
         const { lat, lng } = event.target.getLatLng();
         const rawD = latLngToBisectorDistanceNm(lat, lng, state.angleDeg);
-        const clampedD = Math.max(0, Math.min(20, rawD));
+        const maxDragD = Math.max(20, state.turbineY);
+        const clampedD = Math.max(0, Math.min(maxDragD, rawD));
         const roundedD = Math.round(clampedD * 10) / 10;
         const { yTurbine, xTurbine } = calculateTriangleProbability(roundedD, state);
         event.target.setLatLng(nmToLatLng(yTurbine, xTurbine));
@@ -380,6 +383,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     const dxY = px1.y - p0.y;
 
     const { count, s, y, x, inDanger } = batch;
+    const maxS = Math.max(22, lastTurbineY + 4);
     const dotStyle =
       count >= 1000000
         ? { size: 1.0, alpha: 0.08 }
@@ -393,7 +397,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     shipsCtx.fillStyle = `rgba(15, 23, 42, ${dotStyle.alpha})`;
     for (let i = 0; i < count; i++) {
       const si = s[i];
-      if (si < -2 || si > 22 || inDanger[i]) continue;
+      if (si < -2 || si > maxS || inDanger[i]) continue;
       const px = p0.x + y[i] * dyX + x[i] * dxX;
       const py = p0.y + y[i] * dyY + x[i] * dxY;
       shipsCtx.fillRect(px - halfDot, py - halfDot, dotStyle.size, dotStyle.size);
@@ -402,7 +406,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     shipsCtx.fillStyle = '#e11d48';
     for (let i = 0; i < count; i++) {
       const si = s[i];
-      if (si < -2 || si > 22 || !inDanger[i]) continue;
+      if (si < -2 || si > maxS || !inDanger[i]) continue;
       const px = p0.x + y[i] * dyX + x[i] * dxX;
       const py = p0.y + y[i] * dyY + x[i] * dxY;
       shipsCtx.fillRect(px - 3, py - 3, 6, 6);

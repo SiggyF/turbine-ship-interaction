@@ -27,6 +27,7 @@ const elements = {
   turbineClearance: document.getElementById('turbineClearance'),
   equalRiskText: document.getElementById('equalRiskText'),
   btnApplyEqualRisk: document.getElementById('btnApplyEqualRisk'),
+  maxTurbineLabel: document.getElementById('maxTurbineLabel'),
   shipCountSelect: document.getElementById('shipCountSelect'),
   yPosText: document.getElementById('yPosText'),
   valTurbine: document.getElementById('valTurbine'),
@@ -79,6 +80,9 @@ function updateAll() {
 
   elements.yPosText.textContent = `d = ${state.turbineY.toFixed(1)} NM`;
   elements.valTurbine.textContent = `${state.turbineY.toFixed(1)} NM`;
+  const sliderMax = Math.max(20, Math.ceil(state.turbineY));
+  elements.sliderTurbine.max = String(sliderMax);
+  elements.maxTurbineLabel.textContent = `${sliderMax} NM (Na splitsing)`;
   elements.valAngle.textContent = `${state.angleDeg}°`;
   elements.valSigma.textContent = `${state.sigma.toFixed(2)} NM`;
   elements.valSplit.textContent = `${Math.round(state.splitRatio * 100)}% / ${Math.round(
@@ -119,9 +123,11 @@ elements.shipCountSelect.addEventListener('change', () => {
 elements.btnApplyEqualRisk.addEventListener('click', () => {
   const targetD = parseFloat(elements.btnApplyEqualRisk.dataset.distance);
   if (!Number.isFinite(targetD)) return;
-  const clampedD = Math.min(20, Math.round(targetD * 10) / 10);
-  state.turbineY = clampedD;
-  elements.sliderTurbine.value = String(clampedD);
+  const roundedD = Math.round(targetD * 10) / 10;
+  const sliderMax = Math.max(20, Math.ceil(roundedD));
+  elements.sliderTurbine.max = String(sliderMax);
+  state.turbineY = roundedD;
+  elements.sliderTurbine.value = String(roundedD);
   updateAll();
 });
 

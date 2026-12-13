@@ -34,6 +34,7 @@ export function createShipSimulation({ getState, getMapChart }) {
     const cosTheta = Math.cos(thetaRad);
     const sinTheta = Math.sin(thetaRad);
     const resAtTurbine = calculateTriangleProbability(state.turbineY, state);
+    const maxS = Math.max(22, resAtTurbine.yTurbine + 4);
     const yt = resAtTurbine.yTurbine;
     const xt = resAtTurbine.xTurbine;
     const rSq = resAtTurbine.xBound * resAtTurbine.xBound;
@@ -43,8 +44,8 @@ export function createShipSimulation({ getState, getMapChart }) {
     for (let i = 0; i < activeCount; i++) {
       const nextS = s[i] + speed[i];
       s[i] = nextS;
-      if (nextS <= 22.5) activeShips++;
-      if (nextS < -2 || nextS > 22) continue;
+      if (nextS <= maxS + 0.5) activeShips++;
+      if (nextS < -2 || nextS > maxS) continue;
 
       let posY;
       let posX;

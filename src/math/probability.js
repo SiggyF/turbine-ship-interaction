@@ -124,7 +124,7 @@ export function solveEqualRiskDistance(params) {
   let lo = 0;
   let hi = 50;
 
-  while (calculateTriangleProbability(hi, params).prob > targetProb && hi < 1000) {
+  while (calculateTriangleProbability(hi, params).prob > targetProb && hi < 10000) {
     hi *= 2;
   }
 
