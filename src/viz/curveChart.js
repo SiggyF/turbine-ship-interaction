@@ -1,0 +1,114 @@
+import * as d3 from 'd3';
+import { calculateTriangleProbability } from '../math/probability.js';
+
+/**
+ * Initialiseer de risicoverloop-curve (Figuur 3).
+ * @param {HTMLElement} container
+ */
+export function createCurveChart(container) {
+  let svg = null;
+  const scales = {};
+
+  function setup() {
+    container.innerHTML = '';
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    const margin = { top: 15, right: 20, bottom: 28, left: 42 };
+
+    svg = d3
+      .select(container)
+      .append('svg')
+      .attr('width', width)
+      .attr('height', height);
+
+    scales.x = d3.scaleLinear().domain([0, 10]).range([margin.left, width - margin.right]);
+    scales.y = d3.scaleLinear().domain([0, 100]).range([height - margin.bottom, margin.top]);
+
+    svg
+      .append('g')
+      .attr('class', 'x-axis text-slate-700')
+      .attr('transform', `translate(0, ${height - margin.bottom})`)
+      .call(d3.axisBottom(scales.x).ticks(5).tickFormat((d) => `${d}km`));
+
+    svg
+      .append('g')
+      .attr('class', 'y-axis text-slate-700')
+      .attr('transform', `translate(${margin.left}, 0)`)
+      .call(d3.axisLeft(scales.y).ticks(5).tickFormat((d) => `${d}%`));
+
+    svg.append('g').attr('class', 'curve-content');
+  }
+
+  function update(state) {
+    const content = svg.select('.curve-content');
+    content.selectAll('*').remove();
+
+    const yValues = d3.range(0, 10.1, 0.2);
+    const curveData = yValues.map((y) => ({
+      y,
+      probPct: calculateTriangleProbability(y, state).prob * 100,
+    }));
+
+    const maxProb = Math.max(20, d3.max(curveData, (d) => d.probPct) * 1.1);
+    scales.y.domain([0, Math.min(100, maxProb)]);
+    svg
+      .select('.y-axis')
+      .call(d3.axisLeft(scales.y).ticks(5).tickFormat((d) => `${Math.round(d)}%`));
+
+    const line = d3
+      .line()
+      .x((d) => scales.x(d.y))
+      .y((d) => scales.y(d.probPct))
+      .curve(d3.curveMonotoneX);
+
+    const area = d3
+      .area()
+      .x((d) => scales.x(d.y))
+      .y0(scales.y(0))
+      .y1((d) => scales.y(d.probPct))
+      .curve(d3.curveMonotoneX);
+
+    content
+      .append('path')
+      .datum(curveData)
+      .attr('fill', 'rgba(225, 29, 72, 0.14)')
+      .attr('d', area);
+
+    content
+      .append('path')
+      .datum(curveData)
+      .attr('fill', 'none')
+      .attr('stroke', '#e11d48')
+      .attr('stroke-width', 2.5)
+      .attr('d', line);
+
+    const currentProbPct = calculateTriangleProbability(state.turbineY, state).prob * 100;
+    const cx = scales.x(state.turbineY);
+    const cy = scales.y(currentProbPct);
+
+    content
+      .append('line')
+      .attr('x1', cx)
+      .attr('x2', cx)
+      .attr('y1', scales.y(0))
+      .attr('y2', cy)
+      .attr('stroke', '#d97706')
+      .attr('stroke-dasharray', '3,3');
+
+    content
+      .append('circle')
+      .attr('cx', cx)
+      .attr('cy', cy)
+      .attr('r', 5)
+      .attr('fill', '#d97706')
+      .attr('stroke', '#ffffff')
+      .attr('stroke-width', 1.5);
+  }
+
+  setup();
+
+  return {
+    resize: setup,
+    update,
+  };
+}
