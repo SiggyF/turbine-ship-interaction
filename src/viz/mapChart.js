@@ -108,7 +108,7 @@ export function createMapChart(container, { onTurbineDrag }) {
 
   let turbineCircle = null;
   let turbineMarker = null;
-  let lastVisibleShips = [];
+  let lastShipsBatch = null;
 
   function syncCanvasSize() {
     const size = map.getSize();
@@ -122,7 +122,7 @@ export function createMapChart(container, { onTurbineDrag }) {
 
   syncCanvasSize();
   map.on('resize', syncCanvasSize);
-  map.on('move zoom viewreset', () => renderShips(lastVisibleShips));
+  map.on('move zoom viewreset', () => renderShips(lastShipsBatch));
 
   function addDirectionArrow(layer, yStart, xStart, yEnd, xEnd, frac) {
     const ym = yStart + (yEnd - yStart) * frac;
@@ -361,29 +361,42 @@ export function createMapChart(container, { onTurbineDrag }) {
     }
   }
 
-  function renderShips(visibleShips) {
-    lastVisibleShips = visibleShips;
+  function renderShips(batch) {
+    lastShipsBatch = batch;
     const topLeft = map.containerPointToLayerPoint([0, 0]);
     L.DomUtil.setPosition(shipsCanvas, topLeft);
 
     const size = map.getSize();
     shipsCtx.clearRect(0, 0, size.x, size.y);
-    if (visibleShips.length === 0) return;
+    if (!batch) return;
 
-    shipsCtx.fillStyle = 'rgba(15, 23, 42, 0.55)';
-    for (let i = 0; i < visibleShips.length; i++) {
-      const ship = visibleShips[i];
-      if (ship.inDanger) continue;
-      const pt = map.latLngToContainerPoint(nmToLatLng(ship.y, ship.x));
-      shipsCtx.fillRect(pt.x - 1, pt.y - 1, 2, 2);
+    // Affiene pixelprojectie (3 Leaflet-projecties per frame i.p.v. 100.000)
+    const p0 = map.latLngToContainerPoint(nmToLatLng(0, 0));
+    const py1 = map.latLngToContainerPoint(nmToLatLng(1, 0));
+    const px1 = map.latLngToContainerPoint(nmToLatLng(0, 1));
+    const dyX = py1.x - p0.x;
+    const dyY = py1.y - p0.y;
+    const dxX = px1.x - p0.x;
+    const dxY = px1.y - p0.y;
+
+    const { count, s, y, x, inDanger } = batch;
+
+    shipsCtx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+    for (let i = 0; i < count; i++) {
+      const si = s[i];
+      if (si < -2 || si > 22 || inDanger[i]) continue;
+      const px = p0.x + y[i] * dyX + x[i] * dxX;
+      const py = p0.y + y[i] * dyY + x[i] * dxY;
+      shipsCtx.fillRect(px - 0.75, py - 0.75, 1.5, 1.5);
     }
 
     shipsCtx.fillStyle = '#e11d48';
-    for (let i = 0; i < visibleShips.length; i++) {
-      const ship = visibleShips[i];
-      if (!ship.inDanger) continue;
-      const pt = map.latLngToContainerPoint(nmToLatLng(ship.y, ship.x));
-      shipsCtx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
+    for (let i = 0; i < count; i++) {
+      const si = s[i];
+      if (si < -2 || si > 22 || !inDanger[i]) continue;
+      const px = p0.x + y[i] * dyX + x[i] * dxX;
+      const py = p0.y + y[i] * dyY + x[i] * dxY;
+      shipsCtx.fillRect(px - 3, py - 3, 6, 6);
     }
   }
 
