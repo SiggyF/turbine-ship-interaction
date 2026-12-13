@@ -3,8 +3,8 @@ import { calculateReferenceProbability, calculateTriangleProbability } from '../
 
 // Ankerpunt midden in de noordelijke (westgaande) baan van Terschelling-German Bight
 // Hoofd-as loopt ~17° zuidelijk van pal west (WSW ~253°, langs de bestaande baan)
-const ANCHOR_LAT = 53.671;
-const ANCHOR_LON = 5.537;
+const ANCHOR_LAT = 53.681;
+const ANCHOR_LON = 5.532;
 const BASE_ANGLE_RAD = (17 * Math.PI) / 180;
 const KM_PER_DEG_LAT = 110.574;
 const KM_PER_DEG_LON = 111.32 * Math.cos((ANCHOR_LAT * Math.PI) / 180);
@@ -57,7 +57,7 @@ function createTurbineIcon(turbineY) {
  */
 export function createMapChart(container, { onTurbineDrag }) {
   const map = L.map(container, {
-    center: [53.62, 5.25],
+    center: [53.635, 5.25],
     zoom: 9,
     zoomControl: true,
     attributionControl: true,
