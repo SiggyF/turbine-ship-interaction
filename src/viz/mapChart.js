@@ -133,14 +133,17 @@ export function createMapChart(container, { onTurbineDrag }) {
       .attr('stroke-dasharray', '6,4');
 
     // 2. Linker en Rechter uitgaande vaarweg naar links (y = 0 tot 11)
+    // Deel door cos(halfAngleRad) zodat de loodrechte breedte gelijk blijft aan 2 * halfWidth
     const xLeftEnd = -yMax * Math.tan(halfAngleRad);
     const xRightEnd = yMax * Math.tan(halfAngleRad);
+    const leftVertHalf = leftHalfWidth / Math.cos(halfAngleRad);
+    const rightVertHalf = rightHalfWidth / Math.cos(halfAngleRad);
 
     const leftLaneCoords = [
       [scales.x(0), scales.y(-leftHalfWidth)],
-      [scales.x(0), scales.y(leftHalfWidth * 0.5)],
-      [scales.x(yMax), scales.y(xLeftEnd + leftHalfWidth)],
-      [scales.x(yMax), scales.y(xLeftEnd - leftHalfWidth)],
+      [scales.x(0), scales.y(leftHalfWidth)],
+      [scales.x(yMax), scales.y(xLeftEnd + leftVertHalf)],
+      [scales.x(yMax), scales.y(xLeftEnd - leftVertHalf)],
     ];
     lanesLayer
       .append('polygon')
@@ -149,10 +152,10 @@ export function createMapChart(container, { onTurbineDrag }) {
       .attr('stroke', 'rgba(2, 132, 199, 0.35)');
 
     const rightLaneCoords = [
-      [scales.x(0), scales.y(-rightHalfWidth * 0.5)],
+      [scales.x(0), scales.y(-rightHalfWidth)],
       [scales.x(0), scales.y(rightHalfWidth)],
-      [scales.x(yMax), scales.y(xRightEnd + rightHalfWidth)],
-      [scales.x(yMax), scales.y(xRightEnd - rightHalfWidth)],
+      [scales.x(yMax), scales.y(xRightEnd + rightVertHalf)],
+      [scales.x(yMax), scales.y(xRightEnd - rightVertHalf)],
     ];
     lanesLayer
       .append('polygon')
