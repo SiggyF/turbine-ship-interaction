@@ -64,7 +64,7 @@ function createTurbineIcon(turbineY) {
  */
 export function createMapChart(container, { onTurbineDrag }) {
   const map = L.map(container, {
-    center: [53.635, 5.25],
+    center: [53.62, 5.10],
     zoom: 9,
     zoomControl: true,
     attributionControl: true,
@@ -126,7 +126,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     staticLayer.clearLayers();
 
     const thetaRad = state.angleDeg * (Math.PI / 180);
-    const yMax = 12;
+    const yMax = 22;
     const yMin = -2;
     const laneHalfWidth = 1.5 * state.sigma;
 
@@ -277,7 +277,7 @@ export function createMapChart(container, { onTurbineDrag }) {
       turbineMarker.on('drag', (event) => {
         const { lat, lng } = event.target.getLatLng();
         const rawY = latLngToYNm(lat, lng);
-        const clampedY = Math.max(0, Math.min(12, rawY));
+        const clampedY = Math.max(0, Math.min(20, rawY));
         const roundedY = Math.round(clampedY * 10) / 10;
         const { xTurbine } = calculateTriangleProbability(roundedY, state);
         event.target.setLatLng(nmToLatLng(roundedY, xTurbine));

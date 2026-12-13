@@ -21,14 +21,14 @@ export function createCurveChart(container) {
       .attr('width', width)
       .attr('height', height);
 
-    scales.x = d3.scaleLinear().domain([0, 12]).range([margin.left, width - margin.right]);
+    scales.x = d3.scaleLinear().domain([0, 20]).range([margin.left, width - margin.right]);
     scales.y = d3.scaleLinear().domain([0, 1]).range([height - margin.bottom, margin.top]);
 
     svg
       .append('g')
       .attr('class', 'x-axis text-slate-700')
       .attr('transform', `translate(0, ${height - margin.bottom})`)
-      .call(d3.axisBottom(scales.x).ticks(6).tickFormat((d) => `${d} NM`));
+      .call(d3.axisBottom(scales.x).ticks(5).tickFormat((d) => `${d} NM`));
 
     svg
       .append('g')
@@ -43,7 +43,7 @@ export function createCurveChart(container) {
     const content = svg.select('.curve-content');
     content.selectAll('*').remove();
 
-    const yValues = d3.range(0, 12.1, 0.2);
+    const yValues = d3.range(0, 20.1, 0.25);
     const curveData = yValues.map((y) => ({
       y,
       prob: calculateTriangleProbability(y, state).prob,

@@ -27,7 +27,7 @@ export function createShipSimulation({ getState, getMapChart }) {
 
     for (const ship of ships) {
       ship.y += ship.speed;
-      if (ship.y <= 12.5) activeShips++;
+      if (ship.y <= 22.5) activeShips++;
 
       if (ship.y <= 0) {
         ship.x = ship.offset;
@@ -44,7 +44,7 @@ export function createShipSimulation({ getState, getMapChart }) {
       }
     }
 
-    const visibleShips = ships.filter((s) => s.y >= -2 && s.y <= 12);
+    const visibleShips = ships.filter((s) => s.y >= -2 && s.y <= 22);
     mapChart.renderShips(visibleShips);
 
     if (activeShips > 0) {
@@ -60,8 +60,8 @@ export function createShipSimulation({ getState, getMapChart }) {
     const randomNormal = d3.randomNormal(0, state.sigma);
 
     ships = Array.from({ length: 1600 }, () => ({
-      y: -2 - Math.random() * 12,
-      speed: 0.05 + Math.random() * 0.025,
+      y: -2 - Math.random() * 20,
+      speed: 0.075 + Math.random() * 0.035,
       goLeft: Math.random() < state.splitRatio,
       offset: randomNormal(),
       x: 0,
