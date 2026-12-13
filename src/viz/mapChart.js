@@ -330,7 +330,7 @@ export function createMapChart(container, { onTurbineDrag }) {
       const ship = visibleShips[i];
       if (!ship.inDanger) continue;
       const pt = map.latLngToContainerPoint(nmToLatLng(ship.y, ship.x));
-      shipsCtx.fillRect(pt.x - 1.5, pt.y - 1.5, 3, 3);
+      shipsCtx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
     }
   }
 
