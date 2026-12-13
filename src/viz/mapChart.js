@@ -138,6 +138,41 @@ export function createMapChart(container, { onTurbineDrag }) {
     L.marker(nmToLatLng(ym, xm), { icon: arrowIcon, interactive: false }).addTo(layer);
   }
 
+  function addMeasureTape(layer, fromLatLng, toLatLng, label, color = '#334155') {
+    L.polyline([fromLatLng, toLatLng], {
+      color,
+      weight: 1.5,
+      dashArray: '2,2',
+      interactive: false,
+    }).addTo(layer);
+
+    const p1 = map.latLngToLayerPoint(fromLatLng);
+    const p2 = map.latLngToLayerPoint(toLatLng);
+    const angleDeg = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
+
+    for (const pt of [fromLatLng, toLatLng]) {
+      const tickIcon = L.divIcon({
+        className: '',
+        html: `<svg width="12" height="12" viewBox="-6 -6 12 12" style="transform:translate(-50%,-50%) rotate(${angleDeg}deg);pointer-events:none;"><line x1="0" y1="-5" x2="0" y2="5" stroke="${color}" stroke-width="1.5"/></svg>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+      L.marker(pt, { icon: tickIcon, interactive: false }).addTo(layer);
+    }
+
+    const midLatLng = [
+      (fromLatLng[0] + toLatLng[0]) * 0.5,
+      (fromLatLng[1] + toLatLng[1]) * 0.5,
+    ];
+    const labelIcon = L.divIcon({
+      className: '',
+      html: `<div style="transform:translate(-50%,-50%);white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:${color};background:rgba(255,255,255,0.92);padding:1px 4px;border:1px solid #cbd5e1;pointer-events:none;">${label}</div>`,
+      iconSize: [0, 0],
+      iconAnchor: [0, 0],
+    });
+    L.marker(midLatLng, { icon: labelIcon, interactive: false }).addTo(layer);
+  }
+
   function update(state, res) {
     staticLayer.clearLayers();
 
@@ -268,8 +303,44 @@ export function createMapChart(container, { onTurbineDrag }) {
     });
     L.marker(refLatLng, { icon: refIcon, interactive: false }).addTo(staticLayer);
 
-    // 4. Veiligheidszone (500 m in echte meters) + versleepbare windturbine op bissectrice
+    // 4. Meetlintjes: afstand tot splitsing (y) en loodrechte afstanden tot beide ±2σ vaargeulranden
     const turbineLatLng = nmToLatLng(state.turbineY, res.xTurbine);
+    if (state.turbineY >= 0.3) {
+      addMeasureTape(
+        staticLayer,
+        nmToLatLng(0, res.xTurbine),
+        turbineLatLng,
+        `y = ${state.turbineY.toFixed(1)} NM`,
+        '#475569'
+      );
+    }
+
+    const straightClearance = res.xTurbine - laneHalfWidth;
+    if (straightClearance > 0.05) {
+      addMeasureTape(
+        staticLayer,
+        nmToLatLng(state.turbineY, laneHalfWidth),
+        turbineLatLng,
+        `${straightClearance.toFixed(2)} NM`,
+        '#0369a1'
+      );
+    }
+
+    const northClearance = 0.5 * state.turbineY * Math.sin(thetaRad) - laneHalfWidth;
+    if (northClearance > 0.05) {
+      const s = state.turbineY * Math.cos(thetaRad) + res.xTurbine * Math.sin(thetaRad);
+      const edgeY = s * Math.cos(thetaRad) + laneHalfWidth * Math.sin(thetaRad);
+      const edgeX = s * Math.sin(thetaRad) - laneHalfWidth * Math.cos(thetaRad);
+      addMeasureTape(
+        staticLayer,
+        nmToLatLng(edgeY, edgeX),
+        turbineLatLng,
+        `${northClearance.toFixed(2)} NM`,
+        '#0369a1'
+      );
+    }
+
+    // 5. Veiligheidszone (500 m in echte meters) + versleepbare windturbine op bissectrice
     if (!turbineCircle) {
       turbineCircle = L.circle(turbineLatLng, {
         radius: res.xBound * NM_TO_KM * 1000,
