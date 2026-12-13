@@ -99,3 +99,18 @@ export function formatRelativeToReference(prob, refProb) {
   }
   return `${ratio.toFixed(2)}×`;
 }
+
+/**
+ * Bereken de kleinste loodrechte afstand van het turbinecentrum tot de ±2σ vaargeulranden (NM).
+ * Negatief of 0 betekent dat de turbine binnen de ±2σ vaargeul staat.
+ * @param {number} y
+ * @param {{ angleDeg: number, sigma: number }} params
+ * @returns {number}
+ */
+export function calculateTurbineClearance(y, { angleDeg, sigma }) {
+  const thetaRad = angleDeg * (Math.PI / 180);
+  const xTurbine = 0.5 * y * Math.tan(thetaRad);
+  const distStraightAxis = xTurbine;
+  const distNorthAxis = 0.5 * y * Math.sin(thetaRad);
+  return Math.min(distStraightAxis, distNorthAxis) - 2.0 * sigma;
+}

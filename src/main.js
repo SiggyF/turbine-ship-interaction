@@ -3,6 +3,7 @@ import './styles/main.css';
 import {
   calculateReferenceProbability,
   calculateTriangleProbability,
+  calculateTurbineClearance,
   formatProbability,
   formatRelativeToReference,
 } from './math/probability.js';
@@ -21,6 +22,8 @@ const state = {
 const elements = {
   probValue: document.getElementById('probValue'),
   probRelative: document.getElementById('probRelative'),
+  turbineClearanceRow: document.getElementById('turbineClearanceRow'),
+  turbineClearance: document.getElementById('turbineClearance'),
   yPosText: document.getElementById('yPosText'),
   valTurbine: document.getElementById('valTurbine'),
   valAngle: document.getElementById('valAngle'),
@@ -55,9 +58,17 @@ const simulation = createShipSimulation({
 function updateAll() {
   const res = calculateTriangleProbability(state.turbineY, state);
   const ref = calculateReferenceProbability(state);
+  const clearance = calculateTurbineClearance(state.turbineY, state);
 
   elements.probValue.textContent = formatProbability(res.prob);
   elements.probRelative.textContent = `${formatRelativeToReference(res.prob, ref.prob)} t.o.v. referentie (${formatProbability(ref.prob)})`;
+
+  if (clearance > 0) {
+    elements.turbineClearance.textContent = `Afstand tot vaargeul: ${clearance.toFixed(2)} NM`;
+    elements.turbineClearanceRow.classList.remove('hidden');
+  } else {
+    elements.turbineClearanceRow.classList.add('hidden');
+  }
 
   elements.yPosText.textContent = `y = ${state.turbineY.toFixed(1)} NM`;
   elements.valTurbine.textContent = `${state.turbineY.toFixed(1)} NM`;

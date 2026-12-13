@@ -5,6 +5,7 @@ import {
   normalPDF,
   calculateTriangleProbability,
   calculateReferenceProbability,
+  calculateTurbineClearance,
   formatProbability,
   formatRelativeToReference,
 } from '../src/math/probability.js';
@@ -44,4 +45,10 @@ test('formatRelativeToReference formats ratio against reference turbine', () => 
   assert.equal(formatRelativeToReference(0.05, 0.01), '5.00×');
   assert.equal(formatRelativeToReference(0.4, 1e-6), '4.00e+5×');
   assert.equal(formatRelativeToReference(0.1, 0), '—');
+});
+
+test('calculateTurbineClearance returns positive clearance outside ±2 sigma lanes', () => {
+  assert.ok(calculateTurbineClearance(1.5, { angleDeg: 30, sigma: 0.5 }) < 0);
+  const clearance = calculateTurbineClearance(10, { angleDeg: 30, sigma: 0.5 });
+  assert.ok(Math.abs(clearance - (2.5 - 1.0)) < 1e-12);
 });
