@@ -138,27 +138,13 @@ export function createMapChart(container, { onTurbineDrag }) {
     L.marker(nmToLatLng(ym, xm), { icon: arrowIcon, interactive: false }).addTo(layer);
   }
 
-  function addMeasureTape(layer, fromLatLng, toLatLng, label, color = '#334155') {
+  function addMeasureTape(layer, fromLatLng, toLatLng, label, color = '#1d4ed8') {
     L.polyline([fromLatLng, toLatLng], {
       color,
-      weight: 1.5,
-      dashArray: '2,2',
+      weight: 3,
+      dashArray: '8,6',
       interactive: false,
     }).addTo(layer);
-
-    const p1 = map.latLngToLayerPoint(fromLatLng);
-    const p2 = map.latLngToLayerPoint(toLatLng);
-    const angleDeg = (Math.atan2(p2.y - p1.y, p2.x - p1.x) * 180) / Math.PI;
-
-    for (const pt of [fromLatLng, toLatLng]) {
-      const tickIcon = L.divIcon({
-        className: '',
-        html: `<svg width="12" height="12" viewBox="-6 -6 12 12" style="transform:translate(-50%,-50%) rotate(${angleDeg}deg);pointer-events:none;"><line x1="0" y1="-5" x2="0" y2="5" stroke="${color}" stroke-width="1.5"/></svg>`,
-        iconSize: [0, 0],
-        iconAnchor: [0, 0],
-      });
-      L.marker(pt, { icon: tickIcon, interactive: false }).addTo(layer);
-    }
 
     const midLatLng = [
       (fromLatLng[0] + toLatLng[0]) * 0.5,
@@ -166,7 +152,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     ];
     const labelIcon = L.divIcon({
       className: '',
-      html: `<div style="transform:translate(-50%,-50%);white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:${color};background:rgba(255,255,255,0.92);padding:1px 4px;border:1px solid #cbd5e1;pointer-events:none;">${label}</div>`,
+      html: `<div style="transform:translate(-50%,-50%);white-space:nowrap;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:#0f172a;text-shadow:0 0 4px #ffffff,0 0 4px #ffffff,0 0 6px #ffffff;pointer-events:none;">${label}</div>`,
       iconSize: [0, 0],
       iconAnchor: [0, 0],
     });
@@ -303,15 +289,15 @@ export function createMapChart(container, { onTurbineDrag }) {
     });
     L.marker(refLatLng, { icon: refIcon, interactive: false }).addTo(staticLayer);
 
-    // 4. Meetlintjes: afstand tot splitsing (y) en loodrechte afstanden tot beide ±2σ vaargeulranden
+    // 4. Meetlintjes: afstand vanaf splitsingspunt (0,0) en loodrechte afstanden tot beide ±2σ vaargeulranden
     const turbineLatLng = nmToLatLng(state.turbineY, res.xTurbine);
-    if (state.turbineY >= 0.3) {
+    const distToSplit = Math.hypot(state.turbineY, res.xTurbine);
+    if (distToSplit >= 0.3) {
       addMeasureTape(
         staticLayer,
-        nmToLatLng(0, res.xTurbine),
+        nmToLatLng(0, 0),
         turbineLatLng,
-        `y = ${state.turbineY.toFixed(1)} NM`,
-        '#475569'
+        `${distToSplit.toFixed(1)} NM`
       );
     }
 
@@ -321,8 +307,7 @@ export function createMapChart(container, { onTurbineDrag }) {
         staticLayer,
         nmToLatLng(state.turbineY, laneHalfWidth),
         turbineLatLng,
-        `${straightClearance.toFixed(2)} NM`,
-        '#0369a1'
+        `${straightClearance.toFixed(1)} NM`
       );
     }
 
@@ -335,8 +320,7 @@ export function createMapChart(container, { onTurbineDrag }) {
         staticLayer,
         nmToLatLng(edgeY, edgeX),
         turbineLatLng,
-        `${northClearance.toFixed(2)} NM`,
-        '#0369a1'
+        `${northClearance.toFixed(1)} NM`
       );
     }
 
