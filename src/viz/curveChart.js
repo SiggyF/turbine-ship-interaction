@@ -21,7 +21,7 @@ export function createCurveChart(container) {
       .attr('width', width)
       .attr('height', height);
 
-    scales.x = d3.scaleLinear().domain([0, 10]).range([margin.left, width - margin.right]);
+    scales.x = d3.scaleLinear().domain([0, 20]).range([margin.left, width - margin.right]);
     scales.y = d3.scaleLinear().domain([0, 100]).range([height - margin.bottom, margin.top]);
 
     svg
@@ -43,7 +43,7 @@ export function createCurveChart(container) {
     const content = svg.select('.curve-content');
     content.selectAll('*').remove();
 
-    const yValues = d3.range(0, 10.1, 0.2);
+    const yValues = d3.range(0, 20.1, 0.25);
     const curveData = yValues.map((y) => ({
       y,
       probPct: calculateTriangleProbability(y, state).prob * 100,
