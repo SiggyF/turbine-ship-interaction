@@ -75,18 +75,3 @@ export function calculateTriangleProbability(
     muRight,
   };
 }
-
-/**
- * Classificeer de berekende trefkans in een risiconiveau.
- * @param {number} prob - Kans in [0, 1]
- * @returns {{ level: 'high' | 'moderate' | 'low', label: string }}
- */
-export function classifyRisk(prob) {
-  if (prob > 0.25) {
-    return { level: 'high', label: 'Hoog Risico' };
-  }
-  if (prob > 0.08) {
-    return { level: 'moderate', label: 'Matig Risico' };
-  }
-  return { level: 'low', label: 'Laag Risico' };
-}

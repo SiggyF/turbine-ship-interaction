@@ -5,7 +5,6 @@ import {
   normalCDF,
   normalPDF,
   calculateTriangleProbability,
-  classifyRisk,
 } from '../src/math/probability.js';
 
 test('erf satisfies symmetry and known values', () => {
@@ -29,10 +28,4 @@ test('calculateTriangleProbability decreases monotonically with y', () => {
   assert.ok(p0 > p2);
   assert.ok(p2 > p8);
   assert.ok(p0 > 0 && p0 < 1);
-});
-
-test('classifyRisk categorizes probabilities into high, moderate, and low', () => {
-  assert.equal(classifyRisk(0.3).level, 'high');
-  assert.equal(classifyRisk(0.15).level, 'moderate');
-  assert.equal(classifyRisk(0.02).level, 'low');
 });

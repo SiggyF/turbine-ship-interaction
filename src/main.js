@@ -1,24 +1,9 @@
 import './styles/main.css';
-import { calculateTriangleProbability, classifyRisk } from './math/probability.js';
+import { calculateTriangleProbability } from './math/probability.js';
 import { createMapChart } from './viz/mapChart.js';
 import { createPdfChart } from './viz/pdfChart.js';
 import { createCurveChart } from './viz/curveChart.js';
 import { createShipSimulation } from './sim/shipSimulation.js';
-
-const RISK_STYLES = {
-  high: {
-    badge: 'text-xs font-mono px-2 py-0.5 rounded-none border border-rose-800 bg-rose-50 text-rose-800',
-    value: 'text-4xl font-bold font-mono text-rose-700',
-  },
-  moderate: {
-    badge: 'text-xs font-mono px-2 py-0.5 rounded-none border border-amber-800 bg-amber-50 text-amber-800',
-    value: 'text-4xl font-bold font-mono text-amber-700',
-  },
-  low: {
-    badge: 'text-xs font-mono px-2 py-0.5 rounded-none border border-emerald-800 bg-emerald-50 text-emerald-800',
-    value: 'text-4xl font-bold font-mono text-emerald-700',
-  },
-};
 
 const state = {
   turbineY: 2.0,
@@ -29,7 +14,6 @@ const state = {
 
 const elements = {
   probValue: document.getElementById('probValue'),
-  probRiskLabel: document.getElementById('probRiskLabel'),
   yPosText: document.getElementById('yPosText'),
   valTurbine: document.getElementById('valTurbine'),
   valAngle: document.getElementById('valAngle'),
@@ -64,13 +48,8 @@ const simulation = createShipSimulation({
 function updateAll() {
   const res = calculateTriangleProbability(state.turbineY, state);
   const pct = (res.prob * 100).toFixed(2);
-  const risk = classifyRisk(res.prob);
-  const riskStyle = RISK_STYLES[risk.level];
 
   elements.probValue.textContent = `${pct}%`;
-  elements.probValue.className = riskStyle.value;
-  elements.probRiskLabel.textContent = risk.label;
-  elements.probRiskLabel.className = riskStyle.badge;
 
   elements.yPosText.textContent = `y = ${state.turbineY.toFixed(1)} km`;
   elements.valTurbine.textContent = `${state.turbineY.toFixed(1)} km`;
