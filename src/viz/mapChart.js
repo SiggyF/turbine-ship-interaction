@@ -3,6 +3,7 @@ import {
   NM_TO_KM,
   calculateReferenceProbability,
   calculateTriangleProbability,
+  formatProbability,
 } from '../math/probability.js';
 
 // Ankerpunt midden in de noordelijke (westgaande) baan van Terschelling-German Bight
@@ -221,7 +222,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     // 3b. Referentie-turbine langs de rechtdoorlopende vaarweg (y = -1.0 NM, 2.0 NM buffer buiten vaargeulrand)
     const ref = calculateReferenceProbability(state);
     const refLatLng = nmToLatLng(-1.0, ref.xRef);
-    const refProbLabel = ref.prob.toExponential(2);
+    const refProbLabel = formatProbability(ref.prob);
     L.circle(refLatLng, {
       radius: ref.xBound * NM_TO_KM * 1000,
       color: '#475569',

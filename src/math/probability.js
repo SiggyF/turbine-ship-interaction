@@ -70,3 +70,17 @@ export function calculateReferenceProbability({
     xBound: radius,
   };
 }
+
+/**
+ * Formatteer een kans in [0, 1] als percentage met decimalen (of exponentieel onder 0.01%).
+ * @param {number} prob
+ * @returns {string}
+ */
+export function formatProbability(prob) {
+  if (prob === 0) return '0.00%';
+  const pct = prob * 100;
+  if (pct >= 0.01) {
+    return `${pct.toFixed(2)}%`;
+  }
+  return `${pct.toExponential(2)}%`;
+}

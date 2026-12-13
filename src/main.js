@@ -1,6 +1,6 @@
 import 'leaflet/dist/leaflet.css';
 import './styles/main.css';
-import { calculateTriangleProbability } from './math/probability.js';
+import { calculateTriangleProbability, formatProbability } from './math/probability.js';
 import { createMapChart } from './viz/mapChart.js';
 import { createPdfChart } from './viz/pdfChart.js';
 import { createCurveChart } from './viz/curveChart.js';
@@ -49,7 +49,7 @@ const simulation = createShipSimulation({
 function updateAll() {
   const res = calculateTriangleProbability(state.turbineY, state);
 
-  elements.probValue.textContent = res.prob.toExponential(2);
+  elements.probValue.textContent = formatProbability(res.prob);
 
   elements.yPosText.textContent = `y = ${state.turbineY.toFixed(1)} NM`;
   elements.valTurbine.textContent = `${state.turbineY.toFixed(1)} NM`;

@@ -5,6 +5,7 @@ import {
   normalPDF,
   calculateTriangleProbability,
   calculateReferenceProbability,
+  formatProbability,
 } from '../src/math/probability.js';
 
 test('normalCDF and normalPDF match standard normal properties', () => {
@@ -30,4 +31,10 @@ test('calculateReferenceProbability computes 2 NM buffer probability', () => {
   });
   assert.ok(Math.abs(ref.xRef - 3.0) < 1e-12);
   assert.ok(ref.prob > 0 && ref.prob < 1e-7);
+});
+
+test('formatProbability formats percentages with decimals and exponential for tiny values', () => {
+  assert.equal(formatProbability(0.411), '41.10%');
+  assert.equal(formatProbability(0.0025), '0.25%');
+  assert.equal(formatProbability(1e-6), '1.00e-4%');
 });
