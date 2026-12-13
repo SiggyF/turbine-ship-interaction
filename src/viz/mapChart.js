@@ -155,6 +155,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     const rightHalfWidth = 1.5 * state.sigmaRight;
 
     // 1. Inkomende vaarweg vanuit rechts (y = -3 tot 0)
+    const innerBoundAtSplit = Math.min(leftHalfWidth, rightHalfWidth);
     const incomingCoords = [
       [scales.x(yMin), scales.y(-leftHalfWidth)],
       [scales.x(yMin), scales.y(rightHalfWidth)],
@@ -164,8 +165,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     lanesLayer
       .append('polygon')
       .attr('points', incomingCoords.map((d) => d.join(',')).join(' '))
-      .attr('fill', 'rgba(14, 165, 233, 0.14)')
-      .attr('stroke', 'rgba(2, 132, 199, 0.45)');
+      .attr('fill', 'rgba(14, 165, 233, 0.14)');
 
     lanesLayer
       .append('line')
@@ -195,18 +195,17 @@ export function createMapChart(container, { onTurbineDrag }) {
 
     const leftLaneCoords = [
       [scales.x(0), scales.y(-leftHalfWidth)],
-      [scales.x(0), scales.y(leftHalfWidth)],
+      [scales.x(0), scales.y(innerBoundAtSplit)],
       [scales.x(yMax), scales.y(xLeftEnd + leftVertHalf)],
       [scales.x(yMax), scales.y(xLeftEnd - leftVertHalf)],
     ];
     lanesLayer
       .append('polygon')
       .attr('points', leftLaneCoords.map((d) => d.join(',')).join(' '))
-      .attr('fill', 'rgba(14, 165, 233, 0.14)')
-      .attr('stroke', 'rgba(2, 132, 199, 0.45)');
+      .attr('fill', 'rgba(14, 165, 233, 0.14)');
 
     const rightLaneCoords = [
-      [scales.x(0), scales.y(-rightHalfWidth)],
+      [scales.x(0), scales.y(-innerBoundAtSplit)],
       [scales.x(0), scales.y(rightHalfWidth)],
       [scales.x(yMax), scales.y(xRightEnd + rightVertHalf)],
       [scales.x(yMax), scales.y(xRightEnd - rightVertHalf)],
@@ -214,8 +213,27 @@ export function createMapChart(container, { onTurbineDrag }) {
     lanesLayer
       .append('polygon')
       .attr('points', rightLaneCoords.map((d) => d.join(',')).join(' '))
-      .attr('fill', 'rgba(14, 165, 233, 0.14)')
-      .attr('stroke', 'rgba(2, 132, 199, 0.45)');
+      .attr('fill', 'rgba(14, 165, 233, 0.14)');
+
+    // Randlijnen langs de vaargeulen (zonder verticale snijlijn bij y = 0)
+    const boundaryLines = [
+      [scales.x(yMin), scales.y(-leftHalfWidth), scales.x(0), scales.y(-leftHalfWidth)],
+      [scales.x(yMin), scales.y(rightHalfWidth), scales.x(0), scales.y(rightHalfWidth)],
+      [scales.x(0), scales.y(-leftHalfWidth), scales.x(yMax), scales.y(xLeftEnd - leftVertHalf)],
+      [scales.x(0), scales.y(innerBoundAtSplit), scales.x(yMax), scales.y(xLeftEnd + leftVertHalf)],
+      [scales.x(0), scales.y(-innerBoundAtSplit), scales.x(yMax), scales.y(xRightEnd - rightVertHalf)],
+      [scales.x(0), scales.y(rightHalfWidth), scales.x(yMax), scales.y(xRightEnd + rightVertHalf)],
+    ];
+    for (const [x1, y1, x2, y2] of boundaryLines) {
+      lanesLayer
+        .append('line')
+        .attr('x1', x1)
+        .attr('y1', y1)
+        .attr('x2', x2)
+        .attr('y2', y2)
+        .attr('stroke', 'rgba(2, 132, 199, 0.45)')
+        .attr('stroke-width', 1);
+    }
 
     for (const xEnd of [xLeftEnd, xRightEnd]) {
       lanesLayer
