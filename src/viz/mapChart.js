@@ -96,7 +96,6 @@ export function createMapChart(container, { onTurbineDrag }) {
   const staticLayer = L.layerGroup().addTo(map);
   const shipsPane = map.createPane('shipsInkPane');
   shipsPane.style.zIndex = '450';
-  shipsPane.style.mixBlendMode = 'screen';
   shipsPane.style.pointerEvents = 'none';
 
   const shipsRenderer = L.canvas({ pane: 'shipsInkPane', padding: 0.5 });
@@ -298,10 +297,10 @@ export function createMapChart(container, { onTurbineDrag }) {
       const marker = L.circleMarker([ANCHOR_LAT, ANCHOR_LON], {
         renderer: shipsRenderer,
         pane: 'shipsInkPane',
-        radius: 4.5,
+        radius: 2.2,
         stroke: false,
-        fillColor: '#38bdf8',
-        fillOpacity: 0.25,
+        fillColor: '#0f172a',
+        fillOpacity: 0.65,
         interactive: false,
       }).addTo(shipsLayer);
       shipMarkers.push(marker);
@@ -316,8 +315,8 @@ export function createMapChart(container, { onTurbineDrag }) {
       const marker = shipMarkers[i];
       marker.setLatLng(nmToLatLng(ship.y, ship.x));
       marker.setStyle({
-        fillColor: ship.inDanger ? '#fb7185' : '#38bdf8',
-        fillOpacity: ship.inDanger ? 0.5 : 0.25,
+        fillColor: ship.inDanger ? '#e11d48' : '#0f172a',
+        fillOpacity: ship.inDanger ? 0.85 : 0.65,
       });
     }
   }
