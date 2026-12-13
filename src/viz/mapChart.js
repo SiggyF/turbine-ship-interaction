@@ -1,24 +1,30 @@
 import L from 'leaflet';
 import { calculateReferenceProbability } from '../math/probability.js';
 
-// Ankerpunt op de Noordzee (ten noorden van Terschelling / Ameland)
-const ANCHOR_LAT = 53.65;
-const ANCHOR_LON = 5.55;
+// Ankerpunt bij Vlieland Junction (echte TSS-splitsing op de Noordzee)
+// Hoofd-as loopt ~22° zuidelijk van pal west (richting WSW langs het bestaande VSS)
+const ANCHOR_LAT = 53.485;
+const ANCHOR_LON = 4.725;
+const BASE_ANGLE_RAD = (22 * Math.PI) / 180;
 const KM_PER_DEG_LAT = 110.574;
 const KM_PER_DEG_LON = 111.32 * Math.cos((ANCHOR_LAT * Math.PI) / 180);
 
 /**
- * Converteer modelcoördinaten (yKm naar westen/links, xKm naar noorden/boven) naar [lat, lon].
+ * Converteer modelcoördinaten (yKm langs de splitsingsas naar WZW, xKm loodrecht naar NNW) naar [lat, lon].
  * @param {number} yKm
  * @param {number} xKm
  * @returns {[number, number]}
  */
 export function kmToLatLng(yKm, xKm) {
-  return [ANCHOR_LAT + xKm / KM_PER_DEG_LAT, ANCHOR_LON - yKm / KM_PER_DEG_LON];
+  const eastKm = -yKm * Math.cos(BASE_ANGLE_RAD) - xKm * Math.sin(BASE_ANGLE_RAD);
+  const northKm = -yKm * Math.sin(BASE_ANGLE_RAD) + xKm * Math.cos(BASE_ANGLE_RAD);
+  return [ANCHOR_LAT + northKm / KM_PER_DEG_LAT, ANCHOR_LON + eastKm / KM_PER_DEG_LON];
 }
 
-function latLngToYKm(lng) {
-  return (ANCHOR_LON - lng) * KM_PER_DEG_LON;
+function latLngToYKm(lat, lng) {
+  const eastKm = (lng - ANCHOR_LON) * KM_PER_DEG_LON;
+  const northKm = (lat - ANCHOR_LAT) * KM_PER_DEG_LAT;
+  return -eastKm * Math.cos(BASE_ANGLE_RAD) - northKm * Math.sin(BASE_ANGLE_RAD);
 }
 
 function createTurbineIcon(turbineY) {
@@ -51,8 +57,8 @@ function createTurbineIcon(turbineY) {
  */
 export function createMapChart(container, { onTurbineDrag }) {
   const map = L.map(container, {
-    center: [53.55, 5.45],
-    zoom: 9,
+    center: [53.46, 4.68],
+    zoom: 10,
     zoomControl: true,
     attributionControl: true,
   });
@@ -256,8 +262,8 @@ export function createMapChart(container, { onTurbineDrag }) {
       }).addTo(turbineLayer);
 
       turbineMarker.on('drag', (event) => {
-        const { lng } = event.target.getLatLng();
-        const rawY = latLngToYKm(lng);
+        const { lat, lng } = event.target.getLatLng();
+        const rawY = latLngToYKm(lat, lng);
         const clampedY = Math.max(0, Math.min(10, rawY));
         const roundedY = Math.round(clampedY * 10) / 10;
         event.target.setLatLng(kmToLatLng(roundedY, 0));
