@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import { calculateTriangleProbability } from '../math/probability.js';
+import { calculateTriangleProbability, solveEqualRiskDistance } from '../math/probability.js';
 
 /**
  * Initialiseer de risicoverloop-curve (Figuur 3).
@@ -81,6 +81,28 @@ export function createCurveChart(container) {
       .attr('stroke', '#e11d48')
       .attr('stroke-width', 2.5)
       .attr('d', line);
+
+    const equalRiskD = solveEqualRiskDistance(state);
+    if (equalRiskD <= 20) {
+      const ex = scales.x(equalRiskD);
+      content
+        .append('line')
+        .attr('x1', ex)
+        .attr('x2', ex)
+        .attr('y1', scales.y(0))
+        .attr('y2', scales.y(Math.min(100, maxProb)))
+        .attr('stroke', '#475569')
+        .attr('stroke-width', 1)
+        .attr('stroke-dasharray', '4,3');
+
+      content
+        .append('text')
+        .attr('x', ex + 4)
+        .attr('y', scales.y(Math.min(100, maxProb)) + 11)
+        .attr('fill', '#475569')
+        .attr('font-size', '10px')
+        .text(`d*=${equalRiskD.toFixed(1)}`);
+    }
 
     const currentProbPct = calculateTriangleProbability(state.turbineY, state).prob * 100;
     const cx = scales.x(state.turbineY);

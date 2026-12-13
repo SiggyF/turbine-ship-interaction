@@ -113,3 +113,30 @@ export function calculateTurbineClearance(d, { angleDeg, sigma }) {
   const halfAngleRad = (angleDeg * (Math.PI / 180)) / 2;
   return d * Math.sin(halfAngleRad) - 2.0 * sigma;
 }
+
+/**
+ * Los P(d) = P_ref numeriek op voor de hemelsbrede afstand d (NM) langs de bissectrice.
+ * @param {{ angleDeg: number, sigma: number, splitRatio: number, radius?: number, bufferNm?: number }} params
+ * @returns {number}
+ */
+export function solveEqualRiskDistance(params) {
+  const targetProb = calculateReferenceProbability(params).prob;
+  let lo = 0;
+  let hi = 50;
+
+  while (calculateTriangleProbability(hi, params).prob > targetProb && hi < 1000) {
+    hi *= 2;
+  }
+
+  for (let i = 0; i < 64; i++) {
+    const mid = 0.5 * (lo + hi);
+    const pMid = calculateTriangleProbability(mid, params).prob;
+    if (pMid > targetProb) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+
+  return 0.5 * (lo + hi);
+}

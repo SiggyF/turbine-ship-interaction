@@ -8,6 +8,7 @@ import {
   calculateTurbineClearance,
   formatProbability,
   formatRelativeToReference,
+  solveEqualRiskDistance,
 } from '../src/math/probability.js';
 
 test('normalCDF and normalPDF match standard normal properties', () => {
@@ -52,4 +53,14 @@ test('calculateTurbineClearance returns positive clearance outside ±2 sigma lan
   const clearance = calculateTurbineClearance(10, { angleDeg: 30, sigma: 0.5 });
   const expected = 10 * Math.sin((15 * Math.PI) / 180) - 1.0;
   assert.ok(Math.abs(clearance - expected) < 1e-12);
+});
+
+test('solveEqualRiskDistance finds d where split probability matches reference', () => {
+  const params = { angleDeg: 30, sigma: 0.5, splitRatio: 0.5 };
+  const dStar = solveEqualRiskDistance(params);
+  const pAtStar = calculateTriangleProbability(dStar, params).prob;
+  const pRef = calculateReferenceProbability(params).prob;
+
+  assert.ok(dStar > 5 && dStar < 20);
+  assert.ok(Math.abs(pAtStar - pRef) < 1e-12);
 });
