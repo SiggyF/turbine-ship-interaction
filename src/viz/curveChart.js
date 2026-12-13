@@ -92,7 +92,7 @@ export function createCurveChart(container) {
       .attr('x2', cx)
       .attr('y1', scales.y(0))
       .attr('y2', cy)
-      .attr('stroke', '#d97706')
+      .attr('stroke', '#16a34a')
       .attr('stroke-dasharray', '3,3');
 
     content
@@ -100,7 +100,7 @@ export function createCurveChart(container) {
       .attr('cx', cx)
       .attr('cy', cy)
       .attr('r', 5)
-      .attr('fill', '#d97706')
+      .attr('fill', '#16a34a')
       .attr('stroke', '#ffffff')
       .attr('stroke-width', 1.5);
   }

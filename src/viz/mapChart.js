@@ -260,11 +260,11 @@ export function createMapChart(container, { onTurbineDrag }) {
     turbineGroup
       .append('circle')
       .attr('r', safetyRadiusPx)
-      .attr('fill', 'rgba(225, 29, 72, 0.15)')
-      .attr('stroke', '#e11d48')
+      .attr('fill', 'rgba(22, 163, 74, 0.15)')
+      .attr('stroke', '#16a34a')
       .attr('stroke-width', 1.5);
 
-    turbineGroup.append('circle').attr('r', 5).attr('fill', '#d97706');
+    turbineGroup.append('circle').attr('r', 5).attr('fill', '#16a34a');
 
     for (let a = 0; a < 360; a += 120) {
       const rad = ((a - 30) * Math.PI) / 180;
@@ -274,7 +274,7 @@ export function createMapChart(container, { onTurbineDrag }) {
         .attr('y1', 0)
         .attr('x2', Math.cos(rad) * 14)
         .attr('y2', Math.sin(rad) * 14)
-        .attr('stroke', '#b45309')
+        .attr('stroke', '#15803d')
         .attr('stroke-width', 2.5)
         .attr('stroke-linecap', 'round');
     }
@@ -284,7 +284,7 @@ export function createMapChart(container, { onTurbineDrag }) {
       .attr('x', 0)
       .attr('y', -Math.max(18, safetyRadiusPx + 6))
       .attr('text-anchor', 'middle')
-      .attr('fill', '#b45309')
+      .attr('fill', '#15803d')
       .attr('font-size', '12px')
       .attr('font-weight', '600')
       .text(`Turbine (y = ${state.turbineY.toFixed(1)} km)`);

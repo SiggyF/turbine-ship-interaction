@@ -116,7 +116,7 @@ export function createPdfChart(container) {
       .attr('x2', scales.x(0))
       .attr('y1', scales.y(0))
       .attr('y2', scales.y(maxY))
-      .attr('stroke', '#d97706')
+      .attr('stroke', '#16a34a')
       .attr('stroke-width', 2);
   }
 
