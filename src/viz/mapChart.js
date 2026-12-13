@@ -63,16 +63,25 @@ export function createMapChart(container, { onTurbineDrag }) {
     attributionControl: true,
   });
 
-  // OpenStreetMap basiskaart + OpenSeaMap zeekaart-tonnen
+  // OpenStreetMap basiskaart in grijswaarden + gekleurde OpenSeaMap ENC-overlay
+  const osmPane = map.createPane('osmBasemapPane');
+  osmPane.style.zIndex = '200';
+  osmPane.style.filter = 'grayscale(100%) contrast(1.04) brightness(1.03)';
+
+  const seamarkPane = map.createPane('seamarkPane');
+  seamarkPane.style.zIndex = '250';
+
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    pane: 'osmBasemapPane',
     attribution: '&copy; OpenStreetMap contributors',
     maxZoom: 19,
   }).addTo(map);
 
   L.tileLayer('https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png', {
+    pane: 'seamarkPane',
     attribution: '&copy; OpenSeaMap',
     maxZoom: 18,
-    opacity: 0.75,
+    opacity: 0.85,
   }).addTo(map);
 
   L.control.scale({ imperial: false, metric: true }).addTo(map);
