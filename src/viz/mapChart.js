@@ -214,9 +214,11 @@ export function createMapChart(container, { onTurbineDrag }) {
       interactive: false,
     }).addTo(staticLayer);
 
-    // 3b. Referentie-turbine langs de rechtdoorlopende vaarweg (y = -1.5 km)
+    // 3b. Referentie-turbine langs de rechtdoorlopende vaarweg (y = -1.5 km, 2 NM buffer buiten vaargeulrand)
     const ref = calculateReferenceProbability(state);
     const refLatLng = kmToLatLng(-1.5, ref.xRef);
+    const refProbLabel =
+      ref.prob * 100 < 0.01 ? '< 0.01%' : `${(ref.prob * 100).toFixed(2)}%`;
     L.circle(refLatLng, {
       radius: ref.xBound * 1000,
       color: '#475569',
@@ -238,7 +240,7 @@ export function createMapChart(container, { onTurbineDrag }) {
             <line x1="0" y1="0" x2="0" y2="11" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
           </svg>
           <div style="position:absolute;left:50%;top:-17px;transform:translateX(-50%);white-space:nowrap;font-family:'STIX Two Text',Georgia,serif;font-size:11px;font-weight:600;color:#334155;background:rgba(255,255,255,0.88);padding:0 4px;border:1px solid #cbd5e1;">
-            Referentie (${(ref.prob * 100).toFixed(1)}%)
+            Referentie 2 NM (${refProbLabel})
           </div>
         </div>
       `,

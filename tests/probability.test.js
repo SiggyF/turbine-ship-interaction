@@ -24,10 +24,10 @@ test('calculateTriangleProbability decreases monotonically with y', () => {
   assert.ok(p0 > 0 && p0 < 1);
 });
 
-test('calculateReferenceProbability computes edge-of-lane probability', () => {
+test('calculateReferenceProbability computes 2 NM buffer probability', () => {
   const ref = calculateReferenceProbability({
     sigma: 0.8,
   });
-  assert.ok(Math.abs(ref.xRef - 1.7) < 1e-12);
-  assert.ok(ref.prob > 0.05 && ref.prob < 0.08);
+  assert.ok(Math.abs(ref.xRef - 4.904) < 1e-12);
+  assert.ok(ref.prob > 0 && ref.prob < 1e-6);
 });

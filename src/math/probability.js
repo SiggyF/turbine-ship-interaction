@@ -9,6 +9,11 @@ export { normalCDF, normalPDF };
 export const TURBINE_SAFETY_RADIUS_KM = 0.5;
 
 /**
+ * Standaard bufferzone uit het Afwegingskader Noordzee: 2 zeemijl (3.704 km) buiten de vaarwegrand.
+ */
+export const REFERENCE_BUFFER_KM = 3.704;
+
+/**
  * Bereken de kans dat een schip binnen de veiligheidsstraal van de turbine vaart op afstand y.
  * Eén baan loopt rechtdoor (muLeft = 0), de andere takt naar het noorden af onder hoek theta (muRight = y * tan(theta)).
  * De turbine staat op de bissectrice tussen beide banen: xTurbine = y * tan(theta / 2).
@@ -46,15 +51,16 @@ export function calculateTriangleProbability(
 
 /**
  * Bereken de referentie-trefkans voor een turbine langs de rechtdoorlopende vaarweg (y < 0),
- * geplaatst net buiten de vaargeulrand (1.5 * sigma + R).
- * @param {{ sigma: number, radius?: number }} params
+ * geplaatst op 2 NM (3.704 km) buiten de vaargeulrand (1.5 * sigma + 3.704).
+ * @param {{ sigma: number, radius?: number, bufferKm?: number }} params
  * @returns {{ prob: number, xRef: number, xBound: number }}
  */
 export function calculateReferenceProbability({
   sigma,
   radius = TURBINE_SAFETY_RADIUS_KM,
+  bufferKm = REFERENCE_BUFFER_KM,
 }) {
-  const xRef = 1.5 * sigma + radius;
+  const xRef = 1.5 * sigma + bufferKm;
   const prob = normalCDF(xRef + radius, 0, sigma) - normalCDF(xRef - radius, 0, sigma);
 
   return {
