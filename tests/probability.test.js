@@ -1,21 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  erf,
   normalCDF,
   normalPDF,
   calculateTriangleProbability,
 } from '../src/math/probability.js';
 
-test('erf satisfies symmetry and known values', () => {
-  assert.ok(Math.abs(erf(0)) < 1.5e-7);
-  assert.ok(Math.abs(erf(1) - 0.84270079) < 1.5e-7);
-  assert.ok(Math.abs(erf(-1) + erf(1)) < 1e-12);
-});
-
 test('normalCDF and normalPDF match standard normal properties', () => {
-  assert.ok(Math.abs(normalCDF(0, 0, 1) - 0.5) < 1.5e-7);
-  assert.ok(Math.abs(normalCDF(1, 0, 1) - 0.8413447) < 1e-6);
+  assert.equal(normalCDF(0, 0, 1), 0.5);
+  assert.ok(Math.abs(normalCDF(1, 0, 1) - 0.8413447460685429) < 1e-12);
   assert.ok(Math.abs(normalPDF(0, 0, 1) - 1 / Math.sqrt(2 * Math.PI)) < 1e-12);
 });
 

@@ -1,53 +1,12 @@
+import normalCDF from '@stdlib/stats-base-dists-normal-cdf';
+import normalPDF from '@stdlib/stats-base-dists-normal-pdf';
+
+export { normalCDF, normalPDF };
+
 /**
  * Vaste veiligheidsstraal rondom de windturbine (km).
  */
 export const TURBINE_SAFETY_RADIUS_KM = 0.5;
-
-/**
- * Benadering van de Error Function erf(x) (Abramowitz & Stegun 7.1.26).
- * @param {number} x
- * @returns {number}
- */
-export function erf(x) {
-  const sign = x >= 0 ? 1 : -1;
-  const absX = Math.abs(x);
-  const a1 = 0.254829592;
-  const a2 = -0.284496736;
-  const a3 = 1.421413741;
-  const a4 = -1.453152027;
-  const a5 = 1.061405429;
-  const p = 0.3275911;
-
-  const t = 1.0 / (1.0 + p * absX);
-  const y =
-    1.0 -
-    (((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t) * Math.exp(-absX * absX);
-  return sign * y;
-}
-
-/**
- * Cumulatieve Normale Verdeling CDF(x; mu, sigma).
- * @param {number} x
- * @param {number} mu
- * @param {number} sigma
- * @returns {number}
- */
-export function normalCDF(x, mu, sigma) {
-  return 0.5 * (1 + erf((x - mu) / (sigma * Math.sqrt(2))));
-}
-
-/**
- * Kansdichtheidsfunctie PDF(x; mu, sigma).
- * @param {number} x
- * @param {number} mu
- * @param {number} sigma
- * @returns {number}
- */
-export function normalPDF(x, mu, sigma) {
-  const coeff = 1 / (sigma * Math.sqrt(2 * Math.PI));
-  const exponent = -0.5 * Math.pow((x - mu) / sigma, 2);
-  return coeff * Math.exp(exponent);
-}
 
 /**
  * Bereken de kans dat een schip binnen de veiligheidsstraal van de turbine vaart op afstand y.
