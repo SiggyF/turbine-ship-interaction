@@ -52,7 +52,7 @@ export function calculateTriangleProbability(
 
 /**
  * Bereken de referentie-trefkans voor een turbine langs de rechtdoorlopende vaarweg (y < 0),
- * geplaatst op 2.0 NM buiten de vaargeulrand (1.5 * sigma + 2.0 NM).
+ * geplaatst op 2.0 NM buiten de vaargeulrand (2.0 * sigma + 2.0 NM).
  * @param {{ sigma: number, radius?: number, bufferNm?: number }} params
  * @returns {{ prob: number, xRef: number, xBound: number }}
  */
@@ -61,7 +61,7 @@ export function calculateReferenceProbability({
   radius = TURBINE_SAFETY_RADIUS_NM,
   bufferNm = REFERENCE_BUFFER_NM,
 }) {
-  const xRef = 1.5 * sigma + bufferNm;
+  const xRef = 2.0 * sigma + bufferNm;
   const prob = normalCDF(xRef + radius, 0, sigma) - normalCDF(xRef - radius, 0, sigma);
 
   return {

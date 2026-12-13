@@ -28,6 +28,6 @@ test('calculateReferenceProbability computes 2 NM buffer probability', () => {
   const ref = calculateReferenceProbability({
     sigma: 0.5,
   });
-  assert.ok(Math.abs(ref.xRef - 2.75) < 1e-12);
-  assert.ok(ref.prob > 0 && ref.prob < 1e-5);
+  assert.ok(Math.abs(ref.xRef - 3.0) < 1e-12);
+  assert.ok(ref.prob > 0 && ref.prob < 1e-7);
 });

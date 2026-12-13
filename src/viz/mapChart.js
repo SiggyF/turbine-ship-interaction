@@ -128,7 +128,7 @@ export function createMapChart(container, { onTurbineDrag }) {
     const thetaRad = state.angleDeg * (Math.PI / 180);
     const yMax = 22;
     const yMin = -2;
-    const laneHalfWidth = 1.5 * state.sigma;
+    const laneHalfWidth = 2.0 * state.sigma;
 
     // 1. Inkomende vaarweg vanuit oost/rechts (y = -2 tot 0 NM)
     L.polygon(
